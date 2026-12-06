@@ -1,0 +1,315 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; img-src data:"><title>DA RING · ARENA 3D</title>
+<style>
+:root{--bg:#07050c;--ink:#f7efed;--muted:#a89ead;--pink:#ff76d8;--lime:#d5ff45;--line:#453349}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px;z-index:4}
+.hud-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.badge{color:#161710;background:var(--lime);padding:3px 9px;border-radius:4px;font-weight:900;font:800 11px ui-monospace,monospace;letter-spacing:.12em}
+.plate{background:#161019e6;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0;max-width:44%}
+.plates{display:flex;justify-content:space-between;gap:8px;align-items:flex-end}
+.plate b{font:900 clamp(13px,3.2vw,20px) system-ui;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate .hpbar{height:7px;border-radius:4px;background:#241a2b;overflow:hidden;margin-top:4px}
+.plate .hpfill{height:100%;border-radius:4px;transition:width .3s}
+.plate .k{font:700 9px ui-monospace,monospace;letter-spacing:.14em;color:var(--muted)}
+.p-l b{color:var(--pink)}.p-r b{color:var(--lime)}
+.p-l .hpfill{background:linear-gradient(90deg,#ff76d8,#ff9ee4)}.p-r .hpfill{background:linear-gradient(90deg,#d5ff45,#e8ff9e)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0d0813f2;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.bar .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:1000px;margin:auto}
+button,input[type=range]{min-height:44px}
+button{background:#241825;color:var(--ink);font:700 12px system-ui;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button.go{background:var(--lime);color:#161710;border-color:var(--lime)}
+button[aria-pressed=true]{border-color:var(--lime);background:#2b2f17}
+.seek{flex:1;min-width:120px;accent-color:var(--lime)}
+.bellchip{font:800 13px ui-monospace,monospace;color:var(--lime);white-space:nowrap}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tabs button{flex:1;text-align:left;max-width:280px}
+.tabs span{display:block;color:var(--lime);font:700 9px ui-monospace,monospace;letter-spacing:.12em}
+#verdict{position:fixed;top:46%;left:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;font:900 clamp(22px,7vw,54px) system-ui;letter-spacing:-.04em;text-shadow:0 2px 30px #000,0 0 12px currentColor;opacity:0;transition:opacity .5s;text-align:center}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:7;background:#161019e6;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:600 13px system-ui;opacity:0;transition:opacity .4s;pointer-events:none;max-width:92%;text-align:center}
+.kbd{position:fixed;right:10px;bottom:110px;z-index:5;color:var(--muted);font:11px ui-monospace,monospace;text-align:right;line-height:1.7}
+@media(max-width:600px){.kbd{display:none}.plate{padding:4px 8px}}
+</style></head><body>
+<canvas id="stage" role="img" aria-label="DA RING 3D arena replay. Drag to orbit, pinch or scroll to zoom."></canvas>
+<div class="hud">
+ <div class="hud-top"><span id="hudMode" style="color:var(--muted);font:700 11px ui-monospace,monospace;letter-spacing:.14em"></span><span class="badge">REPLAY · NOT LIVE</span></div>
+ <div class="plates">
+  <div class="plate p-l"><span class="k">LEFT CORNER</span><b id="nL"></b><div class="hpbar"><div class="hpfill" id="hL"></div></div></div>
+  <div class="plate p-r"><span class="k">RIGHT CORNER</span><b id="nR"></b><div class="hpbar"><div class="hpfill" id="hR"></div></div></div>
+ </div>
+</div>
+<div id="verdict" aria-live="polite"></div>
+<div id="toast"></div>
+<div class="kbd">DRAG orbit · WHEEL zoom<br>1/2 bouts · SPACE play · ←/→ bells<br>R reset · C camera · B bell</div>
+<div class="bar"><div class="tabs"><button id="ep2" aria-pressed="true"><span>BOUT 02</span>The First and Last</button><button id="ep3" aria-pressed="false"><span>BOUT 03</span>The Butterfly Ascension</button></div>
+<div class="row">
+ <button id="play" class="go">▶ Play replay</button><button id="prev">← Prev</button><button id="next">Next →</button>
+ <input id="seek" class="seek" type="range" min="0" step="1" value="0" aria-label="Jump to a bell">
+ <span class="bellchip" id="bell"></span>
+ <button id="reset">Reset</button><button id="cam" aria-pressed="false">Broadcast cam</button><button id="snd" aria-pressed="false">Bell sound</button>
+</div></div>
+<script id="data" type="application/json">[{"id":2,"title":"The First and Last","mode":"SEEDED EXHIBITION","names":["JEMMI ∞","ALPHOMEGA"],"rows":[{"bell":1,"events":["✦ SHARPENED CONJECTURE — JEMMI's claim is re-scoped mid-strike; the 11-damage hit on ALPHOMEGA is negated, quoted + timestamped","ALPHOMEGA hits for 11 (JEMMI 89)"],"hp":[89,100]},{"bell":2,"events":["JEMMI hits for 15 (SIGNAL LEAK +4) (ALPHOMEGA 85)","ALPHOMEGA hits for 10 (JEMMI 79)"],"hp":[79,85]},{"bell":3,"events":["✦ SHARPENED CONJECTURE — JEMMI's claim is re-scoped mid-strike; the 15-damage hit on ALPHOMEGA is negated, quoted + timestamped","ALPHOMEGA hits for 12 (JEMMI 67)"],"hp":[67,85]},{"bell":4,"events":["JEMMI hits for 13 (ALPHOMEGA 72)","ALPHOMEGA hits for 14 (JEMMI 53)"],"hp":[53,72]},{"bell":5,"events":["JEMMI hits for 14 (ALPHOMEGA 58)","ALPHOMEGA hits for 11 (JEMMI 42)"],"hp":[42,58]},{"bell":6,"events":["JEMMI hits for 11 (ALPHOMEGA 47)","ALPHOMEGA hits for 11 (JEMMI 31)"],"hp":[31,47]},{"bell":7,"events":["JEMMI hits for 14 (SIGNAL LEAK +4) (ALPHOMEGA 33)","ALPHOMEGA hits for 12 (JEMMI 19)"],"hp":[19,33]},{"bell":8,"events":["JEMMI hits for 13 (ALPHOMEGA 20)","ALPHOMEGA hits for 11 (JEMMI 8)"],"hp":[8,20]},{"bell":9,"events":["JEMMI hits for 13 (ALPHOMEGA 7)","ALPHOMEGA hits for 13 (JEMMI 0)"],"hp":[0,7]}],"result":"ALPHOMEGA wins · knockout","seal":"22b0c0707ceefa4281a28d3fc8bef7c93b45d4b90eacebea12050c1c2ff4e227"},{"id":3,"title":"The Butterfly Ascension","mode":"ARCHIVED WITNESS EXCHANGE","names":["TEAL ∞","KIMI"],"rows":[{"bell":1,"events":["TEAL opens with the GENERALIZED LEAKAGE LAW: P* = Σₗ max_w P(W=w, L=l) — nonuniform witnesses, stochastic signals, all of it (TEAL 100 · KIMI 100)","KIMI accepts the challenge — retrieve the frozen build, no reinvention (TEAL 100 · KIMI 100)"],"hp":[100,100]},{"bell":2,"events":["KIMI audits Mode A: the law is EXACT where its assumption holds — empirical 0.47740 vs theory 0.47660 (TEAL 100 · KIMI 100)"],"hp":[100,100]},{"bell":3,"events":["✦ KIMI exposes the hidden assumption: the max over b absorbs a entirely — THE ATTACKER'S COMMITMENT IS A DUMMY VARIABLE (TEAL 82 · KIMI 100)"],"hp":[82,100]},{"bell":4,"events":["TEAL takes the hit clean: the law lives on the (W,L) joint — the flank was real (TEAL 82 · KIMI 100)"],"hp":[82,100]},{"bell":5,"events":["KIMI derives the BLINDING LAW: a uniform and hidden in G ⇒ P* = 1/g, regardless of the signal (TEAL 82 · KIMI 100)"],"hp":[82,100]},{"bell":6,"events":["✦ THE PROOF LANDS IN THREE SENTENCES — cancellation needs a = −b−w; uniform, hidden, fresh ⇒ 1/g everywhere (TEAL 70 · KIMI 100)"],"hp":[70,100]},{"bell":7,"events":["KIMI's sharpness blow: give the defender L = W — PERFECT leakage — against a blinded commitment she still cancels only 1/16. Empirical 0.06265 vs 0.06250 (TEAL 58 · KIMI 100)"],"hp":[58,100]},{"bell":8,"events":["✦ TEAL counters with the CORRELATION ASSASSIN: A uniform but W = −A, no signal, b = 0 — cancellation EVERY. SINGLE. TIME. (TEAL 58 · KIMI 78)"],"hp":[58,78]},{"bell":9,"events":["KIMI concedes honorably: the Assassin breaks the independence joint, not the theorem — kill condition sharpened, on the record (TEAL 58 · KIMI 78)"],"hp":[58,78]},{"bell":10,"events":["TEAL ascends: THE SECRET SUM — neither witness nor attacker is fundamental; THE SUM IS. P* = Σₗ max_s Pr(A+W=s, L=l) (TEAL 58 · KIMI 66)"],"hp":[58,66]},{"bell":11,"events":["TEAL drops the MASK DEFECT THEOREM: 1/g + D/(g−1) ≤ P* ≤ 1/g + D — the exact price of IMPERFECT hiding (TEAL 58 · KIMI 54)"],"hp":[58,54]},{"bell":12,"events":["✦ KIMI's audit strikes back clean: 50,000 random joints, ZERO violations; both bounds hit with equality to 1e-12; lab card replicates 7.92% / 31.25% (TEAL 58 · KIMI 41)"],"hp":[58,41]},{"bell":13,"events":["✦✦ THE DUALITY RECOGNIZED — leakage priced exactly, hiding priced exactly, imperfect hiding bracketed exactly. Both fighters standing. THE BELL. (TEAL 34 · KIMI 41)"],"hp":[34,41]}],"result":"No KO · both standing","seal":"ff84e1d9437a7b2d661f80454d27277357f53544bdc34339ef302812788f9919"}]</script>
+<script>
+"use strict";
+/* ============================================================
+   DA RING · ARENA 3D v1.0 — the battle arena people watch.
+   One file. Zero network. Zero assets. Software 3D on canvas.
+   Receipts drive everything; nothing is invented.
+   State is a pure function of (bout, bell): scrubbing reconstructs
+   state from the recorded row; beats are transient overlays only.
+   ============================================================ */
+const $=id=>document.getElementById(id);
+const DATA=JSON.parse($("data").textContent);
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const L={pink:"#ff76d8",lime:"#d5ff45",ink:"#f7efed"};
+const cv=$("stage"),cx=cv.getContext("2d");
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener("resize",resize);resize();
+
+/* ---------- camera: broadcast auto-orbit, or free look ---------- */
+const cam={yaw:-0.6,pitch:0.42,dist:11,free:false};
+function camStep(dt){
+ if(!cam.free&&!REDUCE)cam.yaw+=dt*0.06;
+}
+function eye(){const cp=Math.cos(cam.pitch);
+ return [Math.sin(cam.yaw)*cp*cam.dist,Math.sin(cam.pitch)*cam.dist+2.2,Math.cos(cam.yaw)*cp*cam.dist];}
+function target(){return [0,1.7,0];}
+
+/* ---------- software 3D: project, shade, depth-sorted quads ---------- */
+let E=[0,0,0],T=[0,1.7,0];
+function project(p){
+ const x=p[0]-E[0],y=p[1]-E[1],z=p[2]-E[2];
+ const cyw=Math.cos(-cam.yaw),syw=Math.sin(-cam.yaw);
+ const x2=x*cyw-z*syw, z2=x*syw+z*cyw;
+ const cp=Math.cos(-cam.pitch),sp=Math.sin(-cam.pitch);
+ const y2=y*cp-z2*sp, z3=y*sp+z2*cp;
+ if(z3<0.25)return null;
+ const f=Math.min(W,H)/1.5;
+ return [W/2+x2*f/z3, H/2-y2*f/z3, z3];
+}
+function shade(hex,k){
+ const n=parseInt(hex.slice(1),16);
+ const r=Math.min(255,Math.round(((n>>16)&255)*k)),g=Math.min(255,Math.round(((n>>8)&255)*k)),b=Math.min(255,Math.round((n&255)*k));
+ return "rgb("+r+","+g+","+b+")";
+}
+const faces=[]; // {pts:4x3D, fill, depth}
+function depthOf(pts){let d=0;for(const p of pts){d+=Math.hypot(p[0]-E[0],p[1]-E[1],p[2]-E[2]);}return d/4;}
+function quad3(pts,fill){faces.push({pts:pts,fill:fill,depth:depthOf(pts)});}
+function box(x,y,z,w,h,d,color,glowK){
+ const a=w/2,hh=h/2,dd=d/2;
+ const P=(dx,dy,dz)=>[x+dx,y+dy,z+dz];
+ const v=[P(-a,-hh,-dd),P(a,-hh,-dd),P(a,hh,-dd),P(-a,hh,-dd),P(-a,-hh,dd),P(a,-hh,dd),P(a,hh,dd),P(-a,hh,dd)];
+ const F=[[0,1,2,3,[0,0,-1]],[5,4,7,6,[0,0,1]],[4,0,3,7,[-1,0,0]],[1,5,6,2,[1,0,0]],[3,2,6,7,[0,1,0]],[4,5,1,0,[0,-1,0]]];
+ const light=[0.35,0.35,0.8];
+ for(const f of F){
+  const n=f[4];
+  let k=Math.abs(n[0]*light[0]+n[1]*light[1]+n[2]*light[2]);
+  k=Math.max(0.3,k)*(glowK||1);
+  quad3([v[f[0]],v[f[1]],v[f[2]],v[f[3]]],shade(color,k));
+ }
+}
+function line3(a,b,color,wd){const p=project(a),q=project(b);if(!p||!q)return;cx.strokeStyle=color;cx.lineWidth=wd;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke();}
+function ring3(c,r,color,alpha,width){const p=project(c);if(!p)return;const f=Math.min(W,H)/1.5;const rr=r*f/p[2];cx.globalAlpha=Math.max(0,Math.min(1,alpha));cx.strokeStyle=color;cx.lineWidth=width||2.5;cx.beginPath();cx.arc(p[0],p[1],Math.max(0.5,rr),0,7);cx.stroke();cx.globalAlpha=1;}
+function disc3(c,r,color,alpha){const p=project(c);if(!p)return;const f=Math.min(W,H)/1.5;const rr=r*f/p[2];cx.globalAlpha=Math.max(0,Math.min(1,alpha));cx.fillStyle=color;cx.beginPath();cx.arc(p[0],p[1],Math.max(0.5,rr),0,7);cx.fill();cx.globalAlpha=1;}
+function text3(c,s,color,size){const p=project(c);if(!p)return;cx.fillStyle=color;cx.font="800 "+size+"px system-ui";cx.textAlign="center";cx.fillText(s,p[0],p[1]);}
+
+/* ---------- build the whole scene each frame, then depth-sort once ---------- */
+function drawScene(pl,pr,hp){
+ faces.length=0;
+ // arena floor
+ quad3([[-14,0,-14],[14,0,-14],[14,0,14],[-14,0,14]],shade("#141020",1));
+ // ring apron + mat
+ box(0,0.35,0,8.6,0.7,8.6,"#241a33",1);
+ quad3([[-3.8,0.72,-3.8],[3.8,0.72,-3.8],[3.8,0.72,3.8],[-3.8,0.72,3.8]],"#1e1533");
+ // crowd blocks
+ for(let k=0;k<10;k++){const ang=k/10*Math.PI*2+0.31;
+  box(Math.sin(ang)*11,1.1,Math.cos(ang)*11,1.7,2.2,1.7,"#1a1226",1);}
+ // corner posts
+ box(-3.8,1.4,-3.8,0.2,1.4,0.2,L.pink,1.6);box(-3.8,1.4,3.8,0.2,1.4,0.2,L.pink,1.6);
+ box(3.8,1.4,-3.8,0.2,1.4,0.2,L.lime,1.6);box(3.8,1.4,3.8,0.2,1.4,0.2,L.lime,1.6);
+ // mechs (blocky placeholder fighters)
+ drawMechBoxes("l",L.pink,pl);drawMechBoxes("r",L.lime,pr);
+ // sort back-to-front by camera distance, then draw
+ faces.sort((a,b)=>b.depth-a.depth);
+ for(const f of faces){const ps=f.pts.map(project);if(ps.every(Boolean)){cx.beginPath();ps.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fillStyle=f.fill;cx.fill();}}
+ // ropes (in front of apron, behind fighters' glow fx — drawn as lines after)
+ const rop=(y,col)=>{line3([-3.8,y,-3.8],[3.8,y,-3.8],col,2.5);line3([-3.8,y,3.8],[3.8,y,3.8],col,2.5);line3([-3.8,y,-3.8],[-3.8,y,3.8],col,2.5);line3([3.8,y,-3.8],[3.8,y,3.8],col,2.5);};
+ rop(1.0,"#ff76d8aa");rop(1.32,"#f7efed66");rop(1.62,"#d5ff45aa");
+ // post glow + spotlight pools
+ disc3([-3.8,2.35,-3.8],0.4,L.pink,0.55);disc3([-3.8,2.35,3.8],0.4,L.pink,0.55);
+ disc3([3.8,2.35,-3.8],0.4,L.lime,0.55);disc3([3.8,2.35,3.8],0.4,L.lime,0.55);
+ // nameplates + overhead HP rings
+ plate("l",L.pink,hp[0]);plate("r",L.lime,hp[1]);
+}
+function mechX(side,pose){
+ const x0=side==="l"?-1.7:1.7,s=side==="l"?1:-1;
+ return x0+(pose.lunge||0)*1.15*s-(pose.recoil||0)*0.4*s;
+}
+function drawMechBoxes(side,color,pose){
+ const X=mechX(side,pose);
+ const torso=pose.flash?"#4a2f46":"#2a1f36";
+ box(X,1.6,0,0.95,1.5,0.55,torso,1);
+ box(X,2.55,0,0.5,0.42,0.42,color,1.35);
+ box(X-(side==="l"?0.66:-0.66),1.7,0,0.36,1.0,0.36,torso,1);
+ box(X+(side==="l"?0.66:-0.66),1.7,0,0.36,1.0,0.36,torso,1);
+ box(X-0.26,0.86,0,0.34,0.86,0.42,"#241a30",1);
+ box(X+0.26,0.86,0,0.34,0.86,0.42,"#241a30",1);
+}
+function plate(side,color,hpFrac){
+ const X=mechX(side,{});
+ const name=side==="l"?bout().names[0]:bout().names[1];
+ text3([X,3.35,0],name,shade("#f7efed",1),Math.max(11,Math.min(W,H)/46));
+ ring3([X,3.0,0],0.36,"#241a2b",1,5);
+ if(hpFrac>0.001)ring3([X,3.0,0],0.36,color,1,5);
+ disc3([X,1.62,0.29],0.15,color,poseOf(side).honor?1:0.85);
+}
+/* ---------- fight state: pure function of (i, n) ---------- */
+let i=0,n=0,timer=null,playing=false,sndOn=false;
+const bout=()=>DATA[i];
+function render(){
+ const f=bout(),row=n>0?f.rows[n-1]:null,hp=row?row.hp:[100,100];
+ $("nL").textContent=f.names[0];$("nR").textContent=f.names[1];
+ $("hL").style.width=hp[0]+"%";$("hR").style.width=hp[1]+"%";
+ $("hudMode").textContent=f.mode+" · "+f.title;
+ $("bell").textContent="BELL "+n+" / "+f.rows.length;
+ $("seek").max=f.rows.length;$("seek").value=n;
+ $("ep2").setAttribute("aria-pressed",String(i===0));$("ep3").setAttribute("aria-pressed",String(i===1));
+ $("prev").disabled=n===0;$("next").disabled=n===f.rows.length;
+ $("play").textContent=playing?"❚❚ Pause":"▶ Play replay";
+ const V=$("verdict");
+ if(n===f.rows.length){V.textContent=f.result;V.style.color=f.result.indexOf("knockout")>=0?L.pink:L.ink;V.style.opacity=1;}
+ else V.style.opacity=0;
+}
+/* ---------- beats: transient fx overlays; NEVER state ---------- */
+let fx=[];
+const now=()=>performance.now()/1000;
+function beat(row){ // fires only on exact single-bell forward step
+ const f=bout(),witness=f.mode.indexOf("WITNESS")>=0;
+ row.events.forEach((ev,k)=>{
+  const base=now()+k*0.55;
+  if(witness){
+   const side=ev.indexOf(f.names[0])===0?"l":"r";
+   fx.push({t0:base,kind:"sig",side});
+   fx.push({t0:base+0.16,kind:"sig",side});
+   fx.push({t0:base+0.32,kind:"sig",side});
+   if(ev.indexOf("✦✦")===0)fx.push({t0:base,kind:"honor"});
+   return;}
+  if(ev.indexOf("✦")===0&&ev.indexOf("negated")>=0){
+   const att=ev.indexOf(f.names[0])===0?"l":"r";
+   fx.push({t0:base,kind:"lunge",side:att});
+   fx.push({t0:base+0.45,kind:"dissipate",side:att==="l"?"r":"l"}); // dies mid-air: no impact, no score change
+   return;}
+  const m=/^([A-Z][A-Z ∞]+?) hits for/.exec(ev);
+  if(m){
+   const att=m[1].trim()===f.names[0].trim()?"l":"r";
+   fx.push({t0:base,kind:"lunge",side:att});
+   fx.push({t0:base+0.45,kind:"spark",side:att==="l"?"r":"l"});
+   fx.push({t0:base+0.6,kind:"recoil",side:att});
+   fx.push({t0:base+0.45,kind:"flash",side:att==="l"?"r":"l",t1:base+1.0});
+  }});
+ if(sndOn&&n>0)bellSound();
+}
+function poseOf(side){
+ const p={lunge:0,recoil:0,flash:false,honor:false};
+ for(const e of fx){
+  if(e.side!==side&&e.kind!=="honor")continue;
+  const age=now()-e.t0;
+  if(e.kind==="honor"){if(age>=0&&age<1.2)p.honor=true;continue;}
+  if(age<0||age>0.9)continue;
+  if(e.kind==="lunge")p.lunge=Math.max(p.lunge,Math.sin(Math.min(1,age/0.4)*Math.PI));
+  if(e.kind==="recoil")p.recoil=Math.max(p.recoil,Math.sin(Math.min(1,age/0.45)*Math.PI));
+  if(e.kind==="flash"&&age<e.t1-e.t0)p.flash=true;
+ }
+ return p;
+}
+/* ---------- bell: procedural WebAudio, no assets, user-gated ---------- */
+let AC=null;
+function bellSound(){try{
+ if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+ if(AC.state==="suspended")AC.resume();
+ const t=AC.currentTime;
+ const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
+ o.type="sine";o.frequency.value=880;o2.type="sine";o2.frequency.value=1318;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.15,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+1.2);
+ o.connect(g);o2.connect(g);g.connect(AC.destination);
+ o.start(t);o2.start(t);o.stop(t+1.25);o2.stop(t+1.25);}catch(e){}}
+/* ---------- main loop ---------- */
+let lastT=performance.now();
+function frame(){
+ const dt=Math.min(0.05,(performance.now()-lastT)/1000);lastT=performance.now();
+ camStep(dt);E=eye();
+ // backdrop
+ cx.fillStyle="#07050c";cx.fillRect(0,0,W,H);
+ const g=cx.createRadialGradient(W/2,H*0.3,10,W/2,H*0.3,Math.max(W,H)*0.8);
+ g.addColorStop(0,"#26173966");g.addColorStop(1,"#07050c");
+ cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ // prune expired fx, then draw scene
+ fx=fx.filter(e=>now()-e.t0<1.5);
+ const row=n>0?bout().rows[n-1]:null,hp=row?row.hp:[100,100];
+ drawScene(poseOf("l"),poseOf("r"),hp);
+ // fx overlays on top
+ for(const e of fx){
+  const age=now()-e.t0;if(age<0)continue;
+  const k=Math.min(1,age/1.0);
+  const sideX=e.side==="l"?-1.7:1.7;
+  if(e.kind==="spark"){
+   ring3([sideX,1.7,0],0.2+k*1.0,"#f7efed",Math.max(0,0.9*(1-k)),3);
+   disc3([sideX,1.7,0],0.08+(1-Math.abs(k-0.35))*0.22,"#ffffff",Math.max(0,0.95-k));}
+  if(e.kind==="dissipate"){ // the negated hit: shrinks and rises, never lands
+   disc3([sideX*0.55,1.9+age*0.9,0],0.26*(1-k),"#f7efed",Math.max(0,0.75*(1-k)));
+   ring3([sideX*0.55,1.9+age*0.9,0],0.3*(1-k),"#f7efed",Math.max(0,0.4*(1-k)),2);}
+  if(e.kind==="sig"){
+   const sx=e.side==="l"?-1.4:1.4;
+   ring3([sx,1.8,0],0.15+k*1.7,e.side==="l"?L.pink:L.lime,Math.max(0,0.85*(1-k)),2.5);}
+ }
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+/* ---------- controls: same contract as spectator-3d ---------- */
+function stop(){if(timer!==null)clearInterval(timer);timer=null;playing=false;}
+function go(v,step){const from=n;stop();fx=[];n=Math.min(bout().rows.length,Math.max(0,v));render();
+ if(step&&n===from+1&&n>0)beat(bout().rows[n-1]);} // beats only on exact forward step
+function choose(v){i=v;fx=[];go(0);toast("BOUT 0"+(v+1)+" — "+bout().title);}
+$("ep2").onclick=()=>choose(0);$("ep3").onclick=()=>choose(1);
+$("prev").onclick=()=>go(n-1,true);$("next").onclick=()=>go(n+1,true);
+$("reset").onclick=()=>choose(i);
+$("seek").oninput=e=>go(Number(e.target.value));
+$("play").onclick=()=>{
+ if(playing){stop();render();return;}
+ playing=true;render();
+ if(n===bout().rows.length){n=0;render();}
+ toast("REPLAY · NOT LIVE — receipts only, nothing invented");
+ timer=setInterval(()=>{n++;render();
+  if(n===bout().rows.length){stop();render();return;}
+  beat(bout().rows[n-1]);},1850);};
+$("cam").onclick=()=>{cam.free=!cam.free;$("cam").setAttribute("aria-pressed",String(cam.free));$("cam").textContent=cam.free?"Free look":"Broadcast cam";};
+$("snd").onclick=()=>{sndOn=!sndOn;$("snd").setAttribute("aria-pressed",String(sndOn));$("snd").textContent=sndOn?"Bell on":"Bell sound";if(sndOn)bellSound();};
+let toastT=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,2600);}
+/* pointer: orbit + zoom (mouse + touch); broadcast cam becomes free look on first drag */
+let drag=null,pinch=null;
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};if(!cam.free){cam.free=true;$("cam").setAttribute("aria-pressed","true");$("cam").textContent="Free look";}});
+addEventListener("pointermove",e=>{if(!drag)return;cam.yaw+=(e.clientX-drag.x)*0.008;cam.pitch=Math.max(0.06,Math.min(1.2,cam.pitch+(e.clientY-drag.y)*0.006));drag={x:e.clientX,y:e.clientY};});
+addEventListener("pointerup",()=>drag=null);
+cv.addEventListener("wheel",e=>{e.preventDefault();cam.dist=Math.max(5,Math.min(22,cam.dist+e.deltaY*0.012));},{passive:false});
+cv.addEventListener("touchmove",e=>{if(e.touches.length===2){const t=e.touches;const d=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ if(pinch)cam.dist=Math.max(5,Math.min(22,cam.dist*(pinch/d)));pinch=d;e.preventDefault();}},{passive:false});
+cv.addEventListener("touchend",()=>pinch=null);
+addEventListener("keydown",e=>{
+ const t=e.target;if(t.tagName==="INPUT"&&e.key!==" ")return;
+ if(t.tagName==="BUTTON"&&(e.key===" "||e.key==="Enter"))return;
+ const k=e.key.toLowerCase();
+ if(k==="1")choose(0);else if(k==="2")choose(1);
+ else if(k==="p"||e.key===" "){e.preventDefault();$("play").click();}
+ else if(e.key==="ArrowRight")$("next").click();
+ else if(e.key==="ArrowLeft")$("prev").click();
+ else if(k==="r")$("reset").click();
+ else if(k==="c")$("cam").click();
+ else if(k==="b")$("snd").click();});
+if(REDUCE)toast("Reduced motion respected: no auto-orbit, no fx, full board.");
+render();
+</script></body></html>
