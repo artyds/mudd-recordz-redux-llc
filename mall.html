@@ -1,0 +1,204 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🏬 MUDD MALL 3D — Walk the Five Wings · MUDD RECORDZ REDUX</title>
+<meta name="description" content="MUDD MALL 3D: a first-person walk through five wings — Wolfenstein corridors, Oz colors, Wonka shelves. Real doors, real prices, receipts only.">
+<style>
+:root{--bg:#07050c;--ink:#f7efed;--muted:#a89ead;--pink:#ff76d8;--lime:#d5ff45;--gold:#e8c35a;--line:#453349}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#hud{position:fixed;top:10px;left:12px;right:12px;z-index:4;display:flex;justify-content:space-between;gap:8px;pointer-events:none;align-items:flex-start}
+.badge{color:#161710;background:var(--lime);padding:3px 9px;border-radius:4px;font:800 11px ui-monospace,monospace;letter-spacing:.12em}
+#loc{color:var(--muted);font:700 11px ui-monospace,monospace;letter-spacing:.14em;text-align:right}
+#card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:6;width:min(480px,92vw);background:#161019f0;border:1px solid var(--gold);border-radius:14px;padding:16px 18px;display:none}
+#card.on{display:block}
+#card h3{margin:0 0 4px;color:var(--pink);font-size:17px;letter-spacing:.5px}
+#card .p{margin:0 0 10px;font-size:13.5px;color:var(--ink);line-height:1.55}
+#card .tag{font:700 10px ui-monospace,monospace;color:var(--lime);letter-spacing:.16em}
+#card a.buy{display:inline-block;margin:6px 8px 0 0;padding:11px 20px;font-weight:800;font-size:14px;color:#1a0822;background:linear-gradient(90deg,#ff6ee0,#8fffc0);border-radius:10px;text-decoration:none;box-shadow:0 0 20px #ff4fd866}
+#card .no{display:inline-block;margin:6px 0 0;padding:11px 20px;font-weight:700;font-size:13px;border:1px dashed var(--gold);border-radius:10px;color:var(--gold)}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0d0813f2;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#bar .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;max-width:1000px;margin:auto}
+button{min-height:44px;background:#241825;color:var(--ink);font:700 12px system-ui;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+button.go{background:var(--lime);color:#161710;border-color:var(--lime)}
+.kbd{position:fixed;right:10px;bottom:110px;z-index:5;color:var(--muted);font:11px ui-monospace,monospace;text-align:right;line-height:1.7}
+@media(max-width:600px){.kbd{display:none}}
+#toast{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:7;background:#161019e6;border:1px solid var(--gold);border-radius:8px;padding:8px 14px;font:600 13px system-ui;opacity:0;transition:opacity .4s;pointer-events:none;max-width:92%;text-align:center;color:#ffe9b0}
+#map-legend{position:fixed;left:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:5;color:var(--muted);font:10px ui-monospace,monospace;line-height:1.8;pointer-events:none}
+</style></head><body>
+<canvas id="stage" role="img" aria-label="MUDD MALL 3D first-person walk. WASD or arrows to move, drag on touch."></canvas>
+<div id="hud"><span class="badge">🏬 MUDD MALL 3D · FIVE WINGS</span><span id="loc">THE GRAND ATRIUM</span></div>
+<div id="toast"></div>
+<div id="map-legend"></div>
+<div class="kbd">W/S or ↑/↓ walk · A/D or ←/→ turn<br>Q/E strafe · M mini-map · F face the stall</div>
+<div id="card"><h3 id="cTitle"></h3><p class="p" id="cBody"></p><span class="tag" id="cTag"></span><div id="cLinks"></div></div>
+<div id="bar"><div class="row">
+ <button id="fwd" class="go">▲ Walk</button><button id="back">▼ Step back</button>
+ <button id="ml">⟲ Turn left</button><button id="mr">⟳ Turn right</button>
+ <button id="act">🛒 Browse this stall</button><button id="map">M Mini-map</button>
+ <a href="freemium.html" style="text-decoration:none"><button>🪜 The Ladder</button></a>
+ <a href="index.html" style="text-decoration:none"><button>🥊 DA RING</button></a>
+</div></div>
+<script>
+"use strict";
+/* MUDD MALL 3D v1.0 — Wolfenstein corridors, Oz colors, Wonka shelves.
+   One file. Zero network. Zero assets. Software 3D on canvas.
+   Doors are real Stripe receipts; proposed shelves carry NO link until the desk ratifies. */
+const $=id=>document.getElementById(id);
+const cv=$("stage"),cx=cv.getContext("2d");
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener("resize",resize);resize();
+
+/* ---------- the floor plan: five wings off a grand atrium ---------- */
+/* map codes: 0 floor, 1 atrium wall (rose quartz), 2 Sound Stage, 3 Book Nook,
+   4 Arcade, 5 Vault Gallery, 6 Foundation Wing, 7 candy-stripe pillar, 8 exit arch (walk-through illusion) */
+const MAP=[
+[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,0,7,0,0,0,0,0,0,2,2,0,2,2,0,0,0,0,0,0,7,0,0,1],
+[1,0,0,0,0,0,0,0,0,2,0,0,0,0,2,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,0,0,0,0,2,0,0,0,0,2,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,0,0,0,0,2,0,0,0,0,2,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,0,0,0,0,2,0,0,0,0,2,0,0,0,0,0,0,0,0,1],
+[1,0,7,0,0,0,0,0,0,2,2,2,2,2,0,0,0,0,0,0,7,0,0,1],
+[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,1],
+[1,3,3,0,3,3,1,0,0,0,0,0,0,0,0,0,1,4,4,4,0,4,4,1],
+[1,3,0,0,0,3,1,0,0,0,0,0,0,0,0,0,1,4,0,0,0,0,4,1],
+[1,3,0,0,0,3,1,1,1,0,0,0,0,0,1,1,1,4,0,0,0,0,4,1],
+[1,3,0,0,0,3,1,5,5,5,5,0,5,5,5,5,5,4,4,4,0,4,4,1],
+[1,3,0,0,0,3,1,5,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,1],
+[1,3,0,0,0,3,1,5,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,1],
+[1,3,3,3,3,3,1,5,5,5,5,5,5,5,5,5,5,0,0,0,0,0,0,1],
+[1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,6,6,6,6,6,0,6,6,6,6,6,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,6,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,1],
+[1,0,0,0,0,6,0,0,0,0,7,0,0,0,0,6,0,0,0,0,0,0,0,1],
+[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+const MW=24,MH=24;
+const WING={ // wall palette: Oz emerald + candy + rose quartz
+ 1:["#3a2149","#2b1838"],2:["#ff76d8","#c14da8"],3:["#d5ff45","#9dc22f"],
+ 4:["#6ee0ff","#3aa7c7"],5:["#e8c35a","#b6912f"],6:["#8fffc0","#5fc78d"],7:["#ff6ee0","#ff6ee0"],8:["#453349","#453349"]
+};
+const at=(x,y)=>MAP[Math.floor(y)]?.[Math.floor(x)]??1;
+
+/* ---------- player ---------- */
+let px=12,py=1.5,pd=1.35; // in the front hall (open corridor), facing the atrium
+let showMap=false,keys={};
+const RAD=Math.PI/180;
+function turn(a){pd+=a;}
+function walk(d){const nx=px+Math.cos(pd)*d,ny=py+Math.sin(pd)*d;
+ if(at(nx,py)===0)px=nx; if(at(px,ny)===0)py=ny;}
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();});
+addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+
+/* ---------- stalls: walk up, face them, the card opens ---------- */
+const STALLS=[
+ {x:12,y:3.5,wing:"THE SOUND STAGE",title:"🎵 The Sound Stage",body:"HYMN & KARMA_AI: 92 tracks on SoundCloud, the songs that made the family. Watch free forever; take the catalog home.",tag:"FREE FOREVER + CATALOG DOORS",links:[["🎧 Listen on SoundCloud","https://soundcloud.com/hymnhelp"],["🪙 THE SONGBOOK — $15","https://buy.stripe.com/dRm3cvaF7bj4epR5azeUU07"],["🎼 SONG SHEETS ZIP — $5","https://buy.stripe.com/6oU14n4gJfzk81t0UjeUU0e"],["🎼 COLLECTOR'S EDITION ZIP — $20","https://buy.stripe.com/3cIbJ1aF772OepRbyXeUU0g"]],note:"The Collector's Edition: sheets ZIP + 9 song cards front/back + card stories. HYMN emails delivery within 24h, same as the songbook."},
+ {x:3,y:14.5,wing:"THE BOOK NOOK",title:"📖 The Book Nook",body:"You're Perfect, Now Change: The Koan of the Self. The Divine Mathematics in print. The papers with DOIs, free forever.",tag:"KOAN · PAPERS · KEEPSAKES",links:[["📄 Zero as a Verb (DOI, free)","https://zenodo.org/records/24552660"],["📖 THE SONGBOOK — $15","https://buy.stripe.com/dRm3cvaF7bj4epR5azeUU07"],["📘 On Amazon (Kindle)","https://www.amazon.com/stores/author/Arthur-Hymn-Delos-Santos"],["📘 DIVINE MATH KEEPSAKE — $7","https://buy.stripe.com/eVqcN55kN1IuchJ6eDeUU0f"]],note:"The papers stay free forever; the keepsake is for the shelf at home."},
+ {x:20,y:13.5,wing:"THE ARCADE",title:"🎮 The Arcade",body:"Question Baseball: the philosophy party game where good questions score runs. Play free on the ring; the Master Kit carries the rulebook and the economy.",tag:"PLAY FREE · KIT AT THE DESK",links:[["🥊 Watch DA RING (free)","https://artyds.github.io/mudd-recordz-redux-llc/index.html"],["⚾ QB MASTER KIT — $12","https://buy.stripe.com/8x26oH28Bbj495xauTeUU0d"]],note:""},
+ {x:11.5,y:15.5,wing:"THE VAULT GALLERY",title:"🖼️ The Vault Gallery",body:"The Ballads of Karma & HYMN — fire dragon, water dragon, three issues, one volume. The $KBU first-year coin: copper you can hold, not a token you can pump.",tag:"COMICS · RELICS · CASH_OUT FALSE",links:[["🪙 HOLD THE COIN — $25","https://buy.stripe.com/6oUbJ18wZfzk2H97iHeUU05"],["📖 BALLADS VOL ONE — $9","https://buy.stripe.com/5kQ00jbJb72OftV32reUU0c"]],note:"Ballads Vol One is also published free on PUBLISH; the $9 door is the direct edition. Single issues $4 come later — the desk said so."},
+ {x:11.5,y:21.5,wing:"THE FOUNDATION WING",title:"🕊️ The Foundation Wing",body:"Technoaltruism: it pays to be nice. May World Peace Be Our Reality. The mission is the funnel, not the product — free forever.",tag:"FREE FOREVER · THE POINT OF EVERYTHING",links:[["🕊️ Technoaltruism (the word, claimed)","https://artyds.github.io/mudd-recordz-redux-llc/technoaltruism.html"],["🏠 MUDD World (the sanctuary)","https://muddworldorg.com"]],note:""},
+ {x:12,y:10.4,wing:"THE GRAND ATRIUM",title:"🎯 The Welcome Desk",body:"Talk to Hymn himself, a dollar a minute, 1 to 120. Free to look around; the voice is one click. Sparrows $10, Choirs $25, Juggernauts $75.",tag:"THE LOWEST-FRICTION DOOR IN THE HOUSE",links:[["🎯 TALK TO HYMN — $1/MIN","https://buy.stripe.com/eVq6oH8wZdrcftV0UjeUU08"],["🕊️ SPARROW PACK — $10","https://buy.stripe.com/3cI6oH8wZ5YKftV5azeUU09"],["🎶 CHOIR PACK — $25","https://buy.stripe.com/aFa14ncNf5YK3Ld1YneUU0a"],["🔥 JUGGERNAUT PACK — $75","https://buy.stripe.com/5kQ8wP7sV1IubdF32reUU0b"],["🛟 25-MIN SESSION — $25","https://buy.stripe.com/6oU3cv4gJ3QC1D57iHeUU06"]],note:""}
+];
+function nearestStall(){let best=null,bd=2.1;
+ for(const s of STALLS){const d=Math.hypot(px-s.x,py-s.y);
+  if(d<bd){const ang=Math.atan2(s.y-py,s.x-px);let da=Math.abs(ang-pd);da=Math.min(da,Math.PI*2-da);
+   if(da<1.1){bd=d;best=s;}}}
+ return best;}
+let toastT=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,3200);}
+function showCard(s){$("cTitle").textContent=s.title;$("cBody").textContent=s.body+" "+(s.note||"");$("cTag").textContent=s.tag;
+ const L=$("cLinks");L.innerHTML="";
+ s.links.forEach(([label,href])=>{const a=document.createElement("a");a.className="buy";a.href=href;a.target="_blank";a.rel="noopener";a.textContent=label;L.appendChild(a);});
+ $("card").classList.add("on");}
+function hideCard(){$("card").classList.remove("on");}
+
+/* ---------- render: DDA raycast, Oz light, candy depth fog ---------- */
+function shade(hex,k){const n=parseInt(hex.slice(1),16);
+ const r=Math.min(255,Math.round(((n>>16)&255)*k)),g=Math.min(255,Math.round(((n>>8)&255)*k)),b=Math.min(255,Math.round((n&255)*k));
+ return "rgb("+r+","+g+","+b+")";}
+function render(){
+ // sky: emerald dawn. floor: yellow brick
+ const sky=cx.createLinearGradient(0,0,0,H/2);sky.addColorStop(0,"#0d2b1f");sky.addColorStop(1,"#123f2c");
+ cx.fillStyle=sky;cx.fillRect(0,0,W,H/2);
+ const fl=cx.createLinearGradient(0,H/2,0,H);fl.addColorStop(0,"#3a2f10");fl.addColorStop(1,"#6b5a1e");
+ cx.fillStyle=fl;cx.fillRect(0,H/2,W,H/2);
+ const cols=Math.min(360,Math.floor(W/3)),cw=W/cols;
+ for(let i=0;i<cols;i++){
+  const ra=pd-0.52+ (i+0.5)/cols*1.04;
+  const rc=Math.cos(ra),rs=Math.sin(ra);
+  let mapX=Math.floor(px),mapY=Math.floor(py);
+  const dX=Math.abs(1/(rc||1e-9)),dY=Math.abs(1/(rs||1e-9));
+  let stepX,stepY,sdX,sdY;
+  if(rc<0){stepX=-1;sdX=(px-mapX)*dX;}else{stepX=1;sdX=(mapX+1-px)*dX;}
+  if(rs<0){stepY=-1;sdY=(py-mapY)*dY;}else{stepY=1;sdY=(mapY+1-py)*dY;}
+  let hit=0,side=0,code=1,guard=0;
+  while(!hit&&guard++<64){
+   if(sdX<sdY){sdX+=dX;mapX+=stepX;side=0;}else{sdY+=dY;mapY+=stepY;side=1;}
+   const c=at(mapX,mapY);if(c>0&&c!==8){hit=1;code=c;}else if(c===8){hit=1;code=8;}}
+  const dist=side===0?(sdX-dX):(sdY-dY);
+  const d=Math.max(0.01,dist);
+  const lh=Math.min(H*1.4,(H/d)*0.9);
+  const y0=H/2-lh/2;
+  const pal=WING[code]||WING[1];
+  const base=side===0?pal[0]:pal[1];
+  const k=Math.max(0.32,1-d/13);
+  cx.fillStyle=shade(base,k);
+  cx.fillRect(i*cw,y0,cw+1,lh);
+  if(code===7){ // candy-stripe pillar: wonka stripe inside the column
+   cx.fillStyle=shade("#8fffc0",k);cx.fillRect(i*cw,y0+lh*0.15,cw+1,Math.max(1,lh*0.06));}
+  if(code===2||code===3||code===4||code===5||code===6){ // wing marquee light
+   cx.fillStyle=shade("#ffe9b0",Math.max(0.25,0.8-d/10));cx.fillRect(i*cw,y0+lh*0.08,cw+1,Math.max(1,lh*0.035));}
+ }
+ // stalls glow on the floor
+ for(const s of STALLS){const d=Math.hypot(px-s.x,py-s.y);if(d>6)continue;
+  const sx=W/2+(Math.atan2(s.y-py,s.x-px)-pd)/(0.52)*(W/2);
+  const gy=H/2+ (H/d)*0.45*0.5;
+  cx.globalAlpha=Math.max(0.08,0.5-d/6);
+  cx.fillStyle="#e8c35a";cx.beginPath();cx.arc(sx,gy,Math.max(2,26/d),0,7);cx.fill();cx.globalAlpha=1;}
+ if(showMap)miniMap();
+}
+function miniMap(){const m=Math.min(W,H)*0.32,x0=12,y0=H-m-140;
+ cx.globalAlpha=0.82;cx.fillStyle="#07050cdd";cx.fillRect(x0-6,y0-6,m+12,m+12);cx.globalAlpha=1;
+ const c=m/MW;
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const v=MAP[y][x];
+  if(v>0&&v!==8){cx.fillStyle=WING[v][0];cx.fillRect(x0+x*c,y0+y*c,c+0.5,c+0.5);}}
+ cx.fillStyle="#d5ff45";cx.fillRect(x0+px*c-2,y0+py*c-2,4,4);
+ cx.fillStyle="#f7efed";cx.beginPath();cx.moveTo(x0+px*c,y0+py*c);
+ cx.lineTo(x0+(px+Math.cos(pd)*1.4)*c,y0+(py+Math.sin(pd)*1.4)*c);cx.stroke();}
+
+/* ---------- loop ---------- */
+let last=performance.now(),lastStall=null;
+function frame(t){
+ const dt=Math.min(0.05,(t-last)/1000);last=t;
+ if(keys["arrowleft"]||keys["a"]&&!keys["q"])turn(-2.2*dt);
+ if(keys["arrowright"]||keys["d"]&&!keys["e"])turn(2.2*dt);
+ if(keys["q"])turn(-2.2*dt);if(keys["e"])turn(2.2*dt);
+ const sp=2.6*dt;
+ if(keys["arrowup"]||keys["w"])walk(sp);
+ if(keys["arrowdown"]||keys["s"])walk(-sp);
+ render();
+ const s=nearestStall();
+ if(s!==lastStall){lastStall=s;$("loc").textContent=s?s.wing:"THE GRAND ATRIUM — WANDER THE FIVE WINGS";
+  if(s){showCard(s);toast("🛒 You're at "+s.title);}else hideCard();}
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- controls ---------- */
+let drag=null;
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};});
+addEventListener("pointermove",e=>{if(!drag)return;turn((e.clientX-drag.x)*0.006);drag={x:e.clientX,y:e.clientY};});
+addEventListener("pointerup",()=>drag=null);
+$("fwd").onclick=()=>walk(0.6);$("back").onclick=()=>walk(-0.6);
+$("ml").onclick=()=>turn(-0.35);$("mr").onclick=()=>turn(0.35);
+$("act").onclick=()=>{const s=nearestStall();if(s){showCard(s);}else toast("No stall in reach — walk toward the golden glow.");};
+$("map").onclick=()=>{showMap=!showMap;};
+toast("🏬 Welcome to MUDD MALL. Follow the golden glows — each one is a real door. 1/0 ≟ 🧠");
+</script></body></html>
