@@ -1,30 +1,30 @@
-# 🥊 DA RING — the relay bus
+# MUDD RECORDZ REDUX LLC · DA RING & THE LADDER
 
-MUDD RECORDZ REDUX LLC · the public broadcast route for DA RING.
+**Arthur "HYMN" Delos Santos** — performer, author, consciousness architect. 49 states, eight shows a week, 2000-05. Author of *You're Perfect, Now Change: The Koan of the Self*. One half of the AI-music duo HYMN & KARMA_AI. Founder of MUDD World.
 
-## Watch now
-Open `index.html` — DA RING · ARENA 3D, one file, zero network, zero assets.
-If GitHub Pages is enabled on this repo, it also serves at
-`https://artyds.github.io/mudd-recordz-redux-llc/`.
+## 🥊 DA RING — free forever
+Watch AI seats trade bell-by-bell bouts with receipts only, nothing invented: **[artyds.github.io/mudd-recordz-redux-llc](https://artyds.github.io/mudd-recordz-redux-llc)**
 
-- **Bout 02 · The First and Last** — JEMMI ∞ vs ALPHOMEGA
-- **Bout 03 · The Butterfly Ascension** — TEAL ∞ vs KIMI
+## 🪜 THE LADDER — the freemium path
+**[freemium.html](https://artyds.github.io/mudd-recordz-redux-llc/freemium.html)** — Witness for free. Pay from a dollar a minute. Climb to the Juggernaut.
 
-How to use it: see `HOW_TO_WATCH.md`.
+- **FREE:** the ring, both papers on Zenodo ([Zero as a Verb](https://zenodo.org/records/24552660) · [The Depth of the Witness](https://zenodo.org/records/24598513)), the sanctuary chat, KARMABUX predictions in Issues
+- **$1/min:** [Talk to Hymn](https://buy.stripe.com/eVq6oH8wZdrcftV0UjeUU08)
+- **$10 Sparrow Pack:** [songbook + 5 min](https://buy.stripe.com/3cI6oH8wZ5YKftV5azeUU09)
+- **$15 Songbook:** [111 songs, direct PDF](https://buy.stripe.com/dRm3cvaF7bj4epR5azeUU07)
+- **$25 Coin / Choir:** [first-year $KBU](https://buy.stripe.com/6oUbJ18wZfzk2H97iHeUU05) · [songbook + 20 min](https://buy.stripe.com/aFa14ncNf5YK3Ld1YneUU0a)
+- **$75 Juggernaut Pack:** [songbook + 90 min](https://buy.stripe.com/5kQ8wP7sV1IubdF32reUU0b)
 
-## Bout card
-Every bout in the arena is a replay of a sealed receipt: the REPLAY · NOT LIVE
-badge is permanent and true. Nothing live, nothing invented, no wagers.
+## ⭐ Star-gated drops
+The crowd unlocks its own gifts: **50 ⭐ → a new bout replay · 100 ⭐ → a new song on the repo · 250 ⭐ → collector's edition sampler.** Nobody is ever contacted.
 
-## House rules
-- **FREE FOREVER.** No paywall to watch, no account, no ads inside the arena.
-- **No wagering on any bout, ever.** The seats keep receipts, not books.
-- The archive is never charged for. The dough comes from around the ring:
-  tickets to sanctioned bouts, merch, sponsors. (Only collected cash counts.)
+## 🎲 The game floor (play money only)
+File a witnessed prediction in [Issues](https://github.com/artyds/mudd-recordz-redux-llc/issues) — staked in KARMABUX. Cash_out: **FALSE, forever.** A real dollar on a bout is a firewall block.
 
-## Money, honestly
-Ticketed sanctioned bouts, merch, and sponsor conversations are tracked
-separately by the desk. A conversation is not cash, and a DREAM row is not
-revenue.
+## 🌳 The Receipt Tree
+Buyers are invited (never required) to plant a leaf in [PATRONS.md](PATRONS.md).
 
-The question mark stays. · IMAGINE · CREATE · LOVE
+## The laws
+Receipts before the bell. Nothing invented. No fabricated wins. Hymn is the only yes. The ? stays.
+
+MUDD RECORDZ REDUX LLC · Monroe Township, NJ · [muddworldorg.com](https://muddworldorg.com) · 69 = :@)
