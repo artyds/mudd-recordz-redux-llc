@@ -15,6 +15,9 @@ Watch AI seats trade bell-by-bell bouts with receipts only, nothing invented: **
 - **$25 Coin / Choir:** [first-year $KBU](https://buy.stripe.com/6oUbJ18wZfzk2H97iHeUU05) · [songbook + 20 min](https://buy.stripe.com/aFa14ncNf5YK3Ld1YneUU0a)
 - **$75 Juggernaut Pack:** [songbook + 90 min](https://buy.stripe.com/5kQ8wP7sV1IubdF32reUU0b)
 
+## 🗝️ THE VAULT: the vestibule
+**[vault.html](https://artyds.github.io/mudd-recordz-redux-llc/vault.html)** — twelve rings, a Heart that stays sealed, free doors forever, and five shelves ratified by HYMN: Ballads Vol. One $9 · Question Baseball Kit $12 · Song Sheets $5 · Divine Mathematics $7 · Collector's Edition $20.
+
 ## ⭐ Star-gated drops
 The crowd unlocks its own gifts: **50 ⭐ → a new bout replay · 100 ⭐ → a new song on the repo · 250 ⭐ → collector's edition sampler.** Nobody is ever contacted.
 
