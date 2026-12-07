@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build Your Champion · DA RING</title>
+<meta name="description" content="Build your champion for DA RING. No rules on the card, just imagination. A toddler can beat a CEO. Free, no account.">
+<meta property="og:title" content="Build Your Champion · DA RING"><meta property="og:description" content="Your best versus our best. Will yours survive the first bell?">
+<meta property="og:image" content="https://artyds.github.io/mudd-recordz-redux-llc/viva-la-altruism.png">
+<style>
+:root{--bg:#0b0812;--ink:#f6f0ff;--dim:#b8acd0;--gold:#ffd34d;--pink:#ff6ee0;--mint:#8fffc0;--card:#fff8e6;--cardink:#2a1a40}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:36px 16px 70px}
+.bell{text-align:center;font-size:44px;animation:ring 2.4s ease-in-out infinite}@keyframes ring{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(18deg)}90%{transform:rotate(-14deg)}95%{transform:rotate(8deg)}}
+h1{text-align:center;font-size:40px;line-height:1.05;margin:6px 0;background:linear-gradient(90deg,var(--gold),var(--pink),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--dim);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:800;margin:14px 0 4px;color:var(--gold)}label small{color:var(--dim);font-weight:400}
+input,textarea{width:100%;padding:12px 14px;border-radius:12px;border:2px solid #3b2d55;background:#160f24;color:var(--ink);font:inherit}input:focus,textarea:focus{outline:none;border-color:var(--pink)}
+textarea{min-height:76px;resize:vertical}
+.card{background:var(--card);color:var(--cardink);border-radius:22px;padding:18px;border:6px solid var(--gold);box-shadow:0 0 40px #ff6ee055;position:sticky;top:16px}
+.card .top{display:flex;justify-content:space-between;font-weight:900;font-size:13px;letter-spacing:2px;color:#7a4fb0}
+.card h2{font-size:30px;margin:6px 0 10px;line-height:1.1;word-break:break-word}
+.card .art{height:150px;border-radius:14px;background:radial-gradient(circle at 30% 30%,#ffe9a8,#ff9be8 45%,#7a5cff);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-style:italic;color:#2a1a40;font-weight:600}
+.card .row{margin-top:12px}.card .k{font-size:11px;font-weight:900;letter-spacing:2px;color:#7a4fb0}.card .v{font-size:16px;word-break:break-word}
+.card .line{margin-top:12px;padding:10px 12px;background:#2a1a40;color:#fff;border-radius:12px;font-weight:700}
+.card .foot{margin-top:12px;font-size:12px;color:#7a4fb0;display:flex;justify-content:space-between}
+.btn{display:inline-block;margin:10px 10px 0 0;padding:14px 22px;border:0;border-radius:14px;font:800 17px system-ui,sans-serif;cursor:pointer;color:#1a0822;background:linear-gradient(90deg,var(--gold),var(--pink));text-decoration:none}
+.btn.alt{background:#241835;color:var(--ink);border:2px solid #3b2d55}
+.box{margin-top:30px;padding:18px;border:2px dashed #3b2d55;border-radius:16px}
+.box h3{margin:0 0 8px;color:var(--mint)}
+.prompt{background:#160f24;padding:12px;border-radius:10px;font-size:15px;color:var(--dim)}
+.small{font-size:14px;color:var(--dim)}.ok{color:var(--mint);font-weight:700}
+nav{margin-top:34px;text-align:center}nav a{color:var(--mint);margin:0 10px;white-space:nowrap}
+</style></head><body><div class="wrap">
+<div class="bell">🔔</div>
+<h1>Build Your Champion</h1>
+<p class="sub">No rules on the card. Just your imagination.<br>Your best versus our best. A toddler can beat a CEO.</p>
+
+<div class="grid"><div>
+<label>Name <small>what your champion is called</small></label>
+<input id="f-name" maxlength="40" placeholder="Captain Maybe" autocomplete="off">
+<label>Looks like <small>describe it, dream it</small></label>
+<textarea id="f-look" maxlength="200" placeholder="a tiny dragon made of bubbles who glows when it's right"></textarea>
+<label>Best at <small>everything it's amazing at</small></label>
+<textarea id="f-best" maxlength="200" placeholder="naps, math, being nice, spaceship snacks"></textarea>
+<label>Best line <small>the one true thing it says to win</small></label>
+<input id="f-line" maxlength="120" placeholder="Kindness is the strongest move." autocomplete="off">
+<label>Coach <small>a first name or nickname only, never your full name</small></label>
+<input id="f-coach" maxlength="30" placeholder="Hymn" autocomplete="off">
+<div>
+<button class="btn" id="send">🔔 Send it to the ring</button>
+<button class="btn alt" id="save">⬇ Save my card</button>
+</div>
+<p class="small" id="msg">Sending opens your email with your card already written in. Just press send. No account, nothing stored here. Kids: ask a grown-up to press send.</p>
+</div>
+
+<div><div class="card" id="card">
+<div class="top"><span>DA RING</span><span>CHAMPION</span></div>
+<h2 id="c-name">Your Champion</h2>
+<div class="art" id="c-look">what does it look like?</div>
+<div class="row"><div class="k">BEST AT</div><div class="v" id="c-best">everything you dream up</div></div>
+<div class="line" id="c-line">"the line it says to win"</div>
+<div class="foot"><span>coach: <b id="c-coach">you</b></span><span>💜🌊🔥</span></div>
+</div></div></div>
+
+<div class="box"><h3>Stuck? Let your AI help.</h3>
+<p class="small">Paste this into any AI you already use (ChatGPT, Claude, Gemini, anything):</p>
+<div class="prompt" id="prompt">You're my champion for DA RING. Build yourself a fighter card: a name, what you look like, everything you're best at, and the one true line you'd say to win. Make it fun, make it bold, keep it short.</div>
+<button class="btn alt" id="copy">📋 Copy the prompt</button></div>
+
+<div class="box"><h3>What happens next</h3>
+<p class="small">Your card goes into the ring. Once it's in, it's frozen, no rebuilds mid-fight. Bouts are scored with receipts only: nothing invented, no fake wins. Watch every bout free at the ring.</p></div>
+
+<nav><a href="index.html">🥊 watch DA RING</a><a href="freemium.html">🪜 the ladder</a><a href="show.html">🎙️ THE HYMN SHOW</a><a href="https://mudd-mall.whitefacet2048.chatgpt.site/">🏬 the MUDD Mall</a></nav>
+<p class="small" style="text-align:center;margin-top:18px">MUDD RECORDZ REDUX LLC · It pays to be nice. · Will yours survive the first bell?</p>
+</div>
+<script>
+const F=id=>document.getElementById(id);
+const map=[["f-name","c-name","Your Champion"],["f-look","c-look","what does it look like?"],["f-best","c-best","everything you dream up"],["f-coach","c-coach","you"]];
+function sync(){map.forEach(([f,c,d])=>{F(c).textContent=F(f).value.trim()||d});const l=F("f-line").value.trim();F("c-line").textContent=l?'"'+l+'"':'"the line it says to win"';}
+document.querySelectorAll("input,textarea").forEach(e=>e.addEventListener("input",sync));
+function cardText(){return "DA RING · CHAMPION CARD\n\nName: "+(F("f-name").value.trim()||"(none)")+"\nLooks like: "+(F("f-look").value.trim()||"(none)")+"\nBest at: "+(F("f-best").value.trim()||"(none)")+"\nBest line: "+(F("f-line").value.trim()||"(none)")+"\nCoach: "+(F("f-coach").value.trim()||"(none)")+"\n\nWill it survive the first bell?";}
+F("send").onclick=()=>{if(!F("f-name").value.trim()){F("msg").textContent="Give your champion a name first!";F("f-name").focus();return}
+location.href="mailto:hymn@muddworldorg.com?subject="+encodeURIComponent("DA RING champion: "+F("f-name").value.trim())+"&body="+encodeURIComponent(cardText());
+F("msg").innerHTML='<span class="ok">Your email should be open now. Press send, and your champion is in!</span>';};
+F("copy").onclick=async()=>{try{await navigator.clipboard.writeText(F("prompt").textContent);F("copy").textContent="✅ Copied!"}catch(e){F("copy").textContent="Select the text above and copy it"}};
+F("save").onclick=()=>{const c=document.createElement("canvas"),W=600,H=840;c.width=W;c.height=H;const x=c.getContext("2d");
+x.fillStyle="#ffd34d";x.fillRect(0,0,W,H);x.fillStyle="#fff8e6";x.fillRect(18,18,W-36,H-36);
+x.fillStyle="#7a4fb0";x.font="900 18px system-ui";x.fillText("DA RING",40,60);x.textAlign="right";x.fillText("CHAMPION",W-40,60);x.textAlign="left";
+const g=x.createRadialGradient(200,180,10,300,240,320);g.addColorStop(0,"#ffe9a8");g.addColorStop(.5,"#ff9be8");g.addColorStop(1,"#7a5cff");
+x.fillStyle="#2a1a40";x.font="900 40px system-ui";wrap(x,F("c-name").textContent,40,115,W-80,44,2);
+x.fillStyle=g;x.fillRect(40,200,W-80,250);x.fillStyle="#2a1a40";x.font="italic 600 22px system-ui";x.textAlign="center";wrap(x,F("c-look").textContent,W/2,280,W-120,30,5);x.textAlign="left";
+x.fillStyle="#7a4fb0";x.font="900 15px system-ui";x.fillText("BEST AT",40,495);x.fillStyle="#2a1a40";x.font="22px system-ui";wrap(x,F("c-best").textContent,40,527,W-80,28,3);
+x.fillStyle="#2a1a40";x.fillRect(40,630,W-80,110);x.fillStyle="#fff";x.font="700 22px system-ui";wrap(x,F("c-line").textContent,60,670,W-120,28,3);
+x.fillStyle="#7a4fb0";x.font="17px system-ui";x.fillText("coach: "+F("c-coach").textContent,40,790);x.textAlign="right";x.fillText("artyds.github.io/mudd-recordz-redux-llc",W-40,790);
+const a=document.createElement("a");a.download=(F("f-name").value.trim()||"champion").replace(/[^a-z0-9]+/gi,"_")+"_DA_RING.png";a.href=c.toDataURL("image/png");a.click();};
+function wrap(x,t,X,Y,w,lh,max){const ws=t.split(" ");let l="",n=0;for(const wd of ws){const tr=l?l+" "+wd:wd;if(x.measureText(tr).width>w&&l){x.fillText(l,X,Y);Y+=lh;l=wd;if(++n>=max-1)break}else l=tr}x.fillText(l,X,Y)}
+</script></body></html>

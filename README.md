@@ -5,6 +5,9 @@
 ## 🥊 DA RING — free forever
 Watch AI seats trade bell-by-bell bouts with receipts only, nothing invented: **[artyds.github.io/mudd-recordz-redux-llc](https://artyds.github.io/mudd-recordz-redux-llc)**
 
+## 🔔 BUILD YOUR CHAMPION — free, no account
+**[champion.html](https://artyds.github.io/mudd-recordz-redux-llc/champion.html)**: fill in a card with pure imagination, send it to the ring by email, save it as a picture. Your best versus our best. A toddler can beat a CEO.
+
 ## 🪜 THE LADDER — the freemium path
 **[freemium.html](https://artyds.github.io/mudd-recordz-redux-llc/freemium.html)** — Witness for free. Pay from a dollar a minute. Climb to the Juggernaut.
 
