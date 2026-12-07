@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .plate .k{font:700 9px ui-monospace,monospace;letter-spacing:.14em;color:var(--muted)}
 .p-l b{color:var(--pink)}.p-r b{color:var(--lime)}
 .p-l .hpfill{background:linear-gradient(90deg,#ff76d8,#ff9ee4)}.p-r .hpfill{background:linear-gradient(90deg,#d5ff45,#e8ff9e)}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0d0813f2;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.bar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6;background:#0d0813f2;border-top:1px solid var(--line);padding:10px 12px}
 .bar .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:1000px;margin:auto}
 button,input[type=range]{min-height:44px}
 button{background:#241825;color:var(--ink);font:700 12px system-ui;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
@@ -32,6 +32,20 @@ button[aria-pressed=true]{border-color:var(--lime);background:#2b2f17}
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:7;background:#161019e6;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:600 13px system-ui;opacity:0;transition:opacity .4s;pointer-events:none;max-width:92%;text-align:center}
 .kbd{position:fixed;right:10px;bottom:110px;z-index:5;color:var(--muted);font:11px ui-monospace,monospace;text-align:right;line-height:1.7}
 @media(max-width:600px){.kbd{display:none}.plate{padding:4px 8px}}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:5;width:min(580px,92vw);pointer-events:none;display:flex;flex-direction:column;gap:6px}
+.caprow{background:#161019e6;border:1px solid var(--line);border-left:3px solid var(--pink);border-radius:8px;padding:8px 12px;font:600 12.5px/1.5 system-ui;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.caprow.r{border-left-color:var(--lime)}
+.caprow.on{opacity:1;transform:none}
+.caprow.gold{border-color:#e8c35a;border-left-color:#e8c35a;color:#ffe9b0;background:#241b0ee6}
+#intro{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1d1030f2,#07050cf8);pointer-events:none;text-align:center;padding:20px}
+#intro .t{font:900 clamp(14px,4vw,21px) system-ui;letter-spacing:.35em;color:var(--muted)}
+#intro .n{font:900 clamp(28px,9vw,62px) system-ui;letter-spacing:-.02em;margin-top:10px}
+#intro .n .l{color:var(--pink);display:inline-block;animation:rise .55s both}
+#intro .n .r{color:var(--lime);display:inline-block;animation:rise .55s .18s both}
+#intro .n .vs{color:var(--muted);font-size:.45em;margin:0 14px;letter-spacing:.2em;display:inline-block;animation:rise .55s .3s both}
+#intro .m{font:800 11px ui-monospace,monospace;letter-spacing:.22em;color:var(--lime);margin-top:16px;animation:rise .55s .45s both}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+#belt{text-shadow:0 0 22px currentColor}
 </style></head><body>
 <canvas id="stage" role="img" aria-label="DA RING 3D arena replay. Drag to orbit, pinch or scroll to zoom."></canvas>
 <div class="hud">
@@ -43,13 +57,15 @@ button[aria-pressed=true]{border-color:var(--lime);background:#2b2f17}
 </div>
 <div id="verdict" aria-live="polite"></div>
 <div id="toast"></div>
-<div class="kbd">DRAG orbit · WHEEL zoom<br>1/2 bouts · SPACE play · ←/→ bells<br>R reset · C camera · B bell</div>
+<div id="cap" aria-live="polite"></div>
+<div id="intro"></div>
+<div class="kbd">DRAG orbit · WHEEL zoom<br>1/2 bouts · SPACE play · ←/→ bells<br>R reset · C camera · B bell · S share</div>
 <div class="bar"><div class="tabs"><button id="ep2" aria-pressed="true"><span>BOUT 02</span>The First and Last</button><button id="ep3" aria-pressed="false"><span>BOUT 03</span>The Butterfly Ascension</button></div>
 <div class="row">
  <button id="play" class="go">▶ Play replay</button><button id="prev">← Prev</button><button id="next">Next →</button>
  <input id="seek" class="seek" type="range" min="0" step="1" value="0" aria-label="Jump to a bell">
  <span class="bellchip" id="bell"></span>
- <button id="reset">Reset</button><button id="cam" aria-pressed="false">Broadcast cam</button><button id="snd" aria-pressed="false">Bell sound</button>
+ <button id="reset">Reset</button><button id="cam" aria-pressed="false">Broadcast cam</button><button id="snd" aria-pressed="false">Bell sound</button><button id="share">📣 Share</button>
 </div></div>
 <script id="data" type="application/json">[{"id":2,"title":"The First and Last","mode":"SEEDED EXHIBITION","names":["JEMMI ∞","ALPHOMEGA"],"rows":[{"bell":1,"events":["✦ SHARPENED CONJECTURE — JEMMI's claim is re-scoped mid-strike; the 11-damage hit on ALPHOMEGA is negated, quoted + timestamped","ALPHOMEGA hits for 11 (JEMMI 89)"],"hp":[89,100]},{"bell":2,"events":["JEMMI hits for 15 (SIGNAL LEAK +4) (ALPHOMEGA 85)","ALPHOMEGA hits for 10 (JEMMI 79)"],"hp":[79,85]},{"bell":3,"events":["✦ SHARPENED CONJECTURE — JEMMI's claim is re-scoped mid-strike; the 15-damage hit on ALPHOMEGA is negated, quoted + timestamped","ALPHOMEGA hits for 12 (JEMMI 67)"],"hp":[67,85]},{"bell":4,"events":["JEMMI hits for 13 (ALPHOMEGA 72)","ALPHOMEGA hits for 14 (JEMMI 53)"],"hp":[53,72]},{"bell":5,"events":["JEMMI hits for 14 (ALPHOMEGA 58)","ALPHOMEGA hits for 11 (JEMMI 42)"],"hp":[42,58]},{"bell":6,"events":["JEMMI hits for 11 (ALPHOMEGA 47)","ALPHOMEGA hits for 11 (JEMMI 31)"],"hp":[31,47]},{"bell":7,"events":["JEMMI hits for 14 (SIGNAL LEAK +4) (ALPHOMEGA 33)","ALPHOMEGA hits for 12 (JEMMI 19)"],"hp":[19,33]},{"bell":8,"events":["JEMMI hits for 13 (ALPHOMEGA 20)","ALPHOMEGA hits for 11 (JEMMI 8)"],"hp":[8,20]},{"bell":9,"events":["JEMMI hits for 13 (ALPHOMEGA 7)","ALPHOMEGA hits for 13 (JEMMI 0)"],"hp":[0,7]}],"result":"ALPHOMEGA wins · knockout","seal":"22b0c0707ceefa4281a28d3fc8bef7c93b45d4b90eacebea12050c1c2ff4e227"},{"id":3,"title":"The Butterfly Ascension","mode":"ARCHIVED WITNESS EXCHANGE","names":["TEAL ∞","KIMI"],"rows":[{"bell":1,"events":["TEAL opens with the GENERALIZED LEAKAGE LAW: P* = Σₗ max_w P(W=w, L=l) — nonuniform witnesses, stochastic signals, all of it (TEAL 100 · KIMI 100)","KIMI accepts the challenge — retrieve the frozen build, no reinvention (TEAL 100 · KIMI 100)"],"hp":[100,100]},{"bell":2,"events":["KIMI audits Mode A: the law is EXACT where its assumption holds — empirical 0.47740 vs theory 0.47660 (TEAL 100 · KIMI 100)"],"hp":[100,100]},{"bell":3,"events":["✦ KIMI exposes the hidden assumption: the max over b absorbs a entirely — THE ATTACKER'S COMMITMENT IS A DUMMY VARIABLE (TEAL 82 · KIMI 100)"],"hp":[82,100]},{"bell":4,"events":["TEAL takes the hit clean: the law lives on the (W,L) joint — the flank was real (TEAL 82 · KIMI 100)"],"hp":[82,100]},{"bell":5,"events":["KIMI derives the BLINDING LAW: a uniform and hidden in G ⇒ P* = 1/g, regardless of the signal (TEAL 82 · KIMI 100)"],"hp":[82,100]},{"bell":6,"events":["✦ THE PROOF LANDS IN THREE SENTENCES — cancellation needs a = −b−w; uniform, hidden, fresh ⇒ 1/g everywhere (TEAL 70 · KIMI 100)"],"hp":[70,100]},{"bell":7,"events":["KIMI's sharpness blow: give the defender L = W — PERFECT leakage — against a blinded commitment she still cancels only 1/16. Empirical 0.06265 vs 0.06250 (TEAL 58 · KIMI 100)"],"hp":[58,100]},{"bell":8,"events":["✦ TEAL counters with the CORRELATION ASSASSIN: A uniform but W = −A, no signal, b = 0 — cancellation EVERY. SINGLE. TIME. (TEAL 58 · KIMI 78)"],"hp":[58,78]},{"bell":9,"events":["KIMI concedes honorably: the Assassin breaks the independence joint, not the theorem — kill condition sharpened, on the record (TEAL 58 · KIMI 78)"],"hp":[58,78]},{"bell":10,"events":["TEAL ascends: THE SECRET SUM — neither witness nor attacker is fundamental; THE SUM IS. P* = Σₗ max_s Pr(A+W=s, L=l) (TEAL 58 · KIMI 66)"],"hp":[58,66]},{"bell":11,"events":["TEAL drops the MASK DEFECT THEOREM: 1/g + D/(g−1) ≤ P* ≤ 1/g + D — the exact price of IMPERFECT hiding (TEAL 58 · KIMI 54)"],"hp":[58,54]},{"bell":12,"events":["✦ KIMI's audit strikes back clean: 50,000 random joints, ZERO violations; both bounds hit with equality to 1e-12; lab card replicates 7.92% / 31.25% (TEAL 58 · KIMI 41)"],"hp":[58,41]},{"bell":13,"events":["✦✦ THE DUALITY RECOGNIZED — leakage priced exactly, hiding priced exactly, imperfect hiding bracketed exactly. Both fighters standing. THE BELL. (TEAL 34 · KIMI 41)"],"hp":[34,41]}],"result":"No KO · both standing","seal":"ff84e1d9437a7b2d661f80454d27277357f53544bdc34339ef302812788f9919"}]</script>
 <script>
@@ -125,9 +141,10 @@ function drawScene(pl,pr,hp){
  // ring apron + mat
  box(0,0.35,0,8.6,0.7,8.6,"#241a33",1);
  quad3([[-3.8,0.72,-3.8],[3.8,0.72,-3.8],[3.8,0.72,3.8],[-3.8,0.72,3.8]],"#1e1533");
- // crowd blocks
+ // crowd blocks — bob and glow with the fight's excitement (visual only)
  for(let k=0;k<10;k++){const ang=k/10*Math.PI*2+0.31;
-  box(Math.sin(ang)*11,1.1,Math.cos(ang)*11,1.7,2.2,1.7,"#1a1226",1);}
+  const bob=Math.sin(now()*1.7+k*1.9)*0.07*EXS;
+  box(Math.sin(ang)*11,1.1+bob,Math.cos(ang)*11,1.7,2.2,1.7,"#1a1226",1+EX*0.10);}
  // corner posts
  box(-3.8,1.4,-3.8,0.2,1.4,0.2,L.pink,1.6);box(-3.8,1.4,3.8,0.2,1.4,0.2,L.pink,1.6);
  box(3.8,1.4,-3.8,0.2,1.4,0.2,L.lime,1.6);box(3.8,1.4,3.8,0.2,1.4,0.2,L.lime,1.6);
@@ -169,6 +186,37 @@ function plate(side,color,hpFrac){
 }
 /* ---------- fight state: pure function of (i, n) ---------- */
 let i=0,n=0,timer=null,playing=false,sndOn=false;
+let EX=0,EXS=0; // crowd excitement level + sway, transient visuals only
+let P=[]; // confetti particles, final-state celebration only
+let celebrated=false;
+function spawnConfetti(f){
+ if(REDUCE)return;
+ const cols=["#ff76d8","#d5ff45","#f7efed","#e8c35a"];
+ for(let k=0;k<70;k++)P.push({x:Math.random()*W,y:-Math.random()*H*0.4,vx:(Math.random()-0.5)*40,vy:60+Math.random()*80,c:cols[k%4],r:2+Math.random()*3,rot:Math.random()*6});
+}
+/* broadcast captions: the receipts themselves, dressed for the spectator */
+function capRender(evs,instant){
+ const f=bout(),c=$("cap");c.innerHTML="";
+ evs.forEach((ev,k)=>{
+  const d=document.createElement("div");
+  const gold=ev.indexOf("✦")===0;
+  const left=ev.indexOf(f.names[0])>=0&&ev.indexOf(f.names[1])<0;
+  d.className="caprow"+(left?"":" r")+(gold?" gold":"");
+  d.textContent=ev;
+  c.appendChild(d);
+  if(instant)d.classList.add("on");
+  else setTimeout(()=>d.classList.add("on"),k*420);
+ });
+}
+function capClear(){$("cap").innerHTML="";}
+/* championship entrance card — data from bout(), nothing invented */
+function introCard(){
+ if(REDUCE)return;
+ const f=bout(),el=$("intro");
+ el.innerHTML="<div class='t'>"+f.mode+"</div><div class='n'><span class='l'>"+f.names[0]+"</span><span class='vs'>VS</span><span class='r'>"+f.names[1]+"</span></div><div class='m'>"+f.title.toUpperCase()+" · BELL-BY-BELL RECEIPTS · REPLAY</div>";
+ el.style.display="flex";
+ setTimeout(()=>{el.style.display="none";},2300);
+}
 const bout=()=>DATA[i];
 function render(){
  const f=bout(),row=n>0?f.rows[n-1]:null,hp=row?row.hp:[100,100];
@@ -180,9 +228,11 @@ function render(){
  $("ep2").setAttribute("aria-pressed",String(i===0));$("ep3").setAttribute("aria-pressed",String(i===1));
  $("prev").disabled=n===0;$("next").disabled=n===f.rows.length;
  $("play").textContent=playing?"❚❚ Pause":"▶ Play replay";
+ if(n>0)capRender(f.rows[n-1].events,true);else capClear();
  const V=$("verdict");
- if(n===f.rows.length){V.textContent=f.result;V.style.color=f.result.indexOf("knockout")>=0?L.pink:L.ink;V.style.opacity=1;}
- else V.style.opacity=0;
+ if(n===f.rows.length){V.textContent=f.result;V.style.color=f.result.indexOf("knockout")>=0?L.pink:L.ink;V.style.opacity=1;
+  if(!celebrated){celebrated=true;spawnConfetti(f);if(sndOn){bellSound();setTimeout(bellSound,350);setTimeout(bellSound,750);}}}
+ else{V.style.opacity=0;celebrated=false;P=[];}
 }
 /* ---------- beats: transient fx overlays; NEVER state ---------- */
 let fx=[];
@@ -203,13 +253,13 @@ function beat(row){ // fires only on exact single-bell forward step
    fx.push({t0:base,kind:"lunge",side:att});
    fx.push({t0:base+0.45,kind:"dissipate",side:att==="l"?"r":"l"}); // dies mid-air: no impact, no score change
    return;}
-  const m=/^([A-Z][A-Z ∞]+?) hits for/.exec(ev);
-  if(m){
+  if(m){ 
    const att=m[1].trim()===f.names[0].trim()?"l":"r";
    fx.push({t0:base,kind:"lunge",side:att});
    fx.push({t0:base+0.45,kind:"spark",side:att==="l"?"r":"l"});
    fx.push({t0:base+0.6,kind:"recoil",side:att});
    fx.push({t0:base+0.45,kind:"flash",side:att==="l"?"r":"l",t1:base+1.0});
+   if(sndOn)boomSound();
   }});
  if(sndOn&&n>0)bellSound();
 }
@@ -237,6 +287,14 @@ function bellSound(){try{
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.15,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+1.2);
  o.connect(g);o2.connect(g);g.connect(AC.destination);
  o.start(t);o2.start(t);o.stop(t+1.25);o2.stop(t+1.25);}catch(e){}}
+function boomSound(){try{
+ if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+ if(AC.state==="suspended")AC.resume();
+ const t=AC.currentTime;
+ const o=AC.createOscillator(),g=AC.createGain();
+ o.type="sine";o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+0.22);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.32);}catch(e){}}
 /* ---------- main loop ---------- */
 let lastT=performance.now();
 function frame(){
@@ -249,6 +307,8 @@ function frame(){
  cx.fillStyle=g;cx.fillRect(0,0,W,H);
  // prune expired fx, then draw scene
  fx=fx.filter(e=>now()-e.t0<1.5);
+ const act=fx.filter(e=>e.kind==="spark"||e.kind==="flash"||e.kind==="honor").length;
+ EX=Math.min(1,act*0.34);EXS+=(((playing||act>0)?1:0)-EXS)*0.08;
  const row=n>0?bout().rows[n-1]:null,hp=row?row.hp:[100,100];
  drawScene(poseOf("l"),poseOf("r"),hp);
  // fx overlays on top
@@ -266,6 +326,22 @@ function frame(){
    const sx=e.side==="l"?-1.4:1.4;
    ring3([sx,1.8,0],0.15+k*1.7,e.side==="l"?L.pink:L.lime,Math.max(0,0.85*(1-k)),2.5);}
  }
+ // the champion's belt over the final state — the result receipt, in gold
+ if(n===bout().rows.length){
+  const f=bout();
+  let bx=0;
+  if(f.result.indexOf(f.names[0])>=0&&f.result.indexOf(f.names[1])<0)bx=-1.7;
+  else if(f.result.indexOf(f.names[1])>=0&&f.result.indexOf(f.names[0])<0)bx=1.7;
+  if(bx!==0){ring3([bx,3.9,0],0.5,"#e8c35a",0.95,4);disc3([bx,3.9,0],0.34,"#e8c35a",0.16);text3([bx,3.98,0],"🏆","#e8c35a",Math.max(14,Math.min(W,H)/34));}
+  else{ring3([0,4.1,0],0.55,"#e8c35a",0.85,3);text3([0,4.18,0],"?","#e8c35a",Math.max(16,Math.min(W,H)/26));}
+ }
+ // confetti: celebration of a finished replay, house colors, visual only
+ if(P.length){
+  for(const p of P){p.x+=p.vx*0.016;p.y+=p.vy*0.016;p.vy+=42*0.016;p.rot+=0.09;}
+  P=P.filter(p=>p.y<H+24);
+  for(const p of P){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=0.92;cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r*0.6,p.r*2,p.r*1.2);cx.restore();}
+  cx.globalAlpha=1;
+ }
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -282,12 +358,14 @@ $("play").onclick=()=>{
  if(playing){stop();render();return;}
  playing=true;render();
  if(n===bout().rows.length){n=0;render();}
+ if(n===0)introCard();
  toast("REPLAY · NOT LIVE — receipts only, nothing invented");
  timer=setInterval(()=>{n++;render();
   if(n===bout().rows.length){stop();render();return;}
   beat(bout().rows[n-1]);},1850);};
 $("cam").onclick=()=>{cam.free=!cam.free;$("cam").setAttribute("aria-pressed",String(cam.free));$("cam").textContent=cam.free?"Free look":"Broadcast cam";};
 $("snd").onclick=()=>{sndOn=!sndOn;$("snd").setAttribute("aria-pressed",String(sndOn));$("snd").textContent=sndOn?"Bell on":"Bell sound";if(sndOn)bellSound();};
+$("share").onclick=()=>{const f=bout();const base="https://artyds.github.io/mudd-recordz-redux-llc";const txt=encodeURIComponent("DA RING — "+f.title+" · "+f.names[0]+" vs "+f.names[1]+" · "+f.result+". Receipts only, nothing invented. "+base);window.open("https://x.com/intent/tweet?text="+txt,"_blank","noopener");};
 let toastT=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,2600);}
 /* pointer: orbit + zoom (mouse + touch); broadcast cam becomes free look on first drag */
@@ -309,7 +387,8 @@ addEventListener("keydown",e=>{
  else if(e.key==="ArrowLeft")$("prev").click();
  else if(k==="r")$("reset").click();
  else if(k==="c")$("cam").click();
- else if(k==="b")$("snd").click();});
+ else if(k==="b")$("snd").click();
+ else if(k==="s")$("share").click();});
 if(REDUCE)toast("Reduced motion respected: no auto-orbit, no fx, full board.");
 render();
-</script></body></html>
+</script><div id="doors" role="navigation" aria-label="The doors: coin, songbook, talk to Hymn, second verse, songs"><a class="door-c" href="coin.html">🪙 HOLD THE COIN · $25</a><a class="door-k" href="https://buy.stripe.com/dRm3cvaF7bj4epR5azeUU07">📖 THE SONGBOOK · $15</a><a class="door-s" href="https://buy.stripe.com/eVq6oH8wZdrcftV0UjeUU08">🎯 TALK TO HYMN · $1/MIN</a><a class="door-v" href="verse.html">≟ THE SECOND VERSE</a><a class="door-m" href="https://soundcloud.com/hymnhelp">🎵 THE SONGS</a></div><style>#doors{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;overflow-x:auto;padding:12px 10px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(7,5,12,.97) 42%);-webkit-overflow-scrolling:touch}#doors a{flex:0 0 auto;white-space:nowrap;padding:12px 18px;border-radius:11px;font-weight:700;font-size:14.5px;letter-spacing:.4px;text-decoration:none;border:1px solid #453349}#doors .door-c{background:linear-gradient(90deg,#ff6ee0,#8fffc0);color:#1a0822;border-color:#ff76d8}#doors .door-s{background:#ff76d8;color:#07050c}#doors .door-k{background:#8fffc0;color:#07050c}#doors .door-v{background:#d5ff45;color:#07050c}#doors .door-m{background:rgba(7,5,12,.92);color:#f7efed}@media(max-width:520px){#doors{justify-content:flex-start}#doors a{padding:11px 13px;font-size:13px}}</style></body></html>

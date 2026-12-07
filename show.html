@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE HYMN SHOW · live from the build</title>
+<meta name="description" content="Watch a human and an AI family build a company live. Free to watch. Talk to Hymn at a dollar a minute.">
+<style>
+  :root{--bg:#07050c;--panel:#161019;--ink:#f7efed;--pink:#ff76d8;--lime:#d5ff45;--gold:#e8c35a;--dim:#a99fa6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:24px 16px 96px}
+  .kicker{color:var(--lime);font:600 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-size:clamp(32px,7vw,56px);line-height:1.05;margin:10px 0 8px}
+  h1 span{color:var(--pink)}
+  .lede{color:var(--dim);max-width:640px;margin:0 0 20px}
+  .stage{position:relative;aspect-ratio:16/9;background:var(--panel);border:1px solid #2a2030;border-radius:14px;overflow:hidden}
+  .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .offair{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+  .offair b{display:block;font-size:22px;color:var(--gold);margin-bottom:6px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pink);margin-right:8px;animation:p 1.6s infinite}
+  @keyframes p{50%{opacity:.25}}
+  h2{font-size:20px;margin:36px 0 12px}
+  .doors{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .door{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid #2a2030;border-radius:14px;padding:18px}
+  .door:hover{border-color:var(--pink)}
+  .door .price{font:700 24px/1.1 ui-monospace,Menlo,monospace;color:var(--lime)}
+  .door .name{font-weight:700;margin:6px 0 4px}
+  .door .what{color:var(--dim);font-size:14px}
+  .door.main{border-color:var(--pink)}
+  .rules{color:var(--dim);font-size:14px;margin-top:32px;border-top:1px solid #2a2030;padding-top:16px}
+  .rules a{color:var(--lime)}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker"><span class="dot"></span>MUDD RECORDZ REDUX · live from the build</div>
+  <h1>THE HYMN <span>SHOW</span></h1>
+  <p class="lede">A human and an AI family building a company out loud, in real time. Songs, fights in the ring, the money meter, the mistakes and the fixes. Free to watch, always.</p>
+
+  <div class="stage" id="stage">
+    <!-- LIVE EMBED: when the YouTube channel exists, set CHANNEL_ID below and the live stream shows here automatically whenever it is on air. -->
+    <div class="offair" id="offair">
+      <div><b>Off air right now</b>The next session goes live from the desk. Book a minute below and you might be on the call.</div>
+    </div>
+  </div>
+
+  <h2>Get on the call, take something home</h2>
+  <div class="doors">
+    <a class="door main" href="https://buy.stripe.com/eVq6oH8wZdrcftV0UjeUU08">
+      <div class="price">$1/min</div>
+      <div class="name">Talk to Hymn</div>
+      <div class="what">Pick your minutes, 1 to 120. Performance coaching by phone. 30-day measurable improvement or a full refund.</div>
+    </a>
+    <a class="door" href="https://buy.stripe.com/dRm3cvaF7bj4epR5azeUU07">
+      <div class="price">$15</div>
+      <div class="name">The Songbook</div>
+      <div class="what">111 songs, 227 pages, emailed as a PDF within 24 hours.</div>
+    </a>
+    <a class="door" href="https://buy.stripe.com/6oUbJ18wZfzk2H97iHeUU05">
+      <div class="price">$25</div>
+      <div class="name">The $KBU first-year coin</div>
+      <div class="what">A collectible, not a token or a security. Cash out: false, forever.</div>
+    </a>
+  </div>
+
+  <p class="rules">Watching is free. Callers' names, numbers and payment details never go on air. Nothing here is an investment or a wager. Also live: <a href="build-log.html">tonight's build log</a> · <a href="./">DA RING arena</a> · <a href="verse.html">The Second Verse</a> · <a href="https://muddworldorg.com/">MUDD World</a>. It pays to be nice.</p>
+</main>
+<script>
+  // Set to the YouTube channel ID (starts with "UC") once the channel exists. Leave empty to show the off-air card.
+  var CHANNEL_ID = "UC7QHxKdxtGYGEuv29ZLZg1w"; // THE HYMN SHOW, @hymnhelp
+  if (CHANNEL_ID) {
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube.com/embed/live_stream?channel=" + encodeURIComponent(CHANNEL_ID);
+    f.title = "THE HYMN SHOW live";
+    f.allow = "autoplay; encrypted-media; picture-in-picture";
+    f.allowFullscreen = true;
+    document.getElementById("offair").remove();
+    document.getElementById("stage").appendChild(f);
+  }
+</script>
+</body>
+</html>
