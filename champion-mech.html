@@ -1,0 +1,217 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🔥 HYMN · THE CHAMPION MECH — DA RING · MUDD RECORDZ REDUX</title>
+<meta name="description" content="HYMN's champion mech: a software-3D build in the DA RING engine style. Zero network, zero assets, receipts only. Record: UNFOUGHT — the belt is earned, not claimed.">
+<style>
+:root{--bg:#07050c;--ink:#f7efed;--muted:#a89ead;--pink:#ff76d8;--lime:#d5ff45;--gold:#e8c35a;--line:#453349}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#hud{position:fixed;top:10px;left:12px;right:12px;z-index:4;display:flex;justify-content:space-between;gap:8px;pointer-events:none;align-items:flex-start}
+.badge{color:#161710;background:var(--lime);padding:3px 9px;border-radius:4px;font:800 11px ui-monospace,monospace;letter-spacing:.12em}
+.badge.p{background:var(--pink)}
+#loc{color:var(--muted);font:700 11px ui-monospace,monospace;letter-spacing:.14em;text-align:right}
+#card{position:fixed;left:50%;transform:translateX(-50%);top:54px;z-index:6;width:min(430px,92vw);background:#161019f0;border:1px solid var(--gold);border-radius:14px;padding:14px 16px;display:none}
+#card.on{display:block}
+#card h3{margin:0 0 6px;color:var(--pink);font-size:16px;letter-spacing:.5px}
+#card .row{display:flex;gap:10px;font-size:12.5px;line-height:1.5}
+#card .k{color:var(--muted);min-width:92px;font:700 11px ui-monospace,monospace;letter-spacing:.06em;padding-top:2px}
+#card .v{flex:1}
+.lab{font:800 10px ui-monospace,monospace;letter-spacing:.1em;border-radius:3px;padding:1px 5px;margin-right:6px}
+.known{background:var(--lime);color:#161710}.dream{background:var(--gold);color:#1a0822}.unfought{background:var(--pink);color:#1a0822}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0d0813f2;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#bar .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;max-width:1000px;margin:auto}
+button{min-height:44px;background:#241825;color:var(--ink);font:700 12px system-ui;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+button.go{background:var(--lime);color:#161710;border-color:var(--lime)}
+button.pk{background:var(--pink);color:#1a0822;border-color:var(--pink)}
+a{text-decoration:none}
+.kbd{position:fixed;right:10px;bottom:110px;z-index:5;color:var(--muted);font:11px ui-monospace,monospace;text-align:right;line-height:1.7}
+@media(max-width:600px){.kbd{display:none}}
+#toast{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:7;background:#161019e6;border:1px solid var(--gold);border-radius:8px;padding:8px 14px;font:600 13px system-ui;opacity:0;transition:opacity .4s;pointer-events:none;max-width:92%;text-align:center;color:#ffe9b0}
+</style></head><body>
+<canvas id="stage" role="img" aria-label="HYMN's champion mech, 3D. Drag to orbit, pinch or scroll to zoom."></canvas>
+<div id="hud"><span class="badge">🔥 THE CHAMPION MECH · HYMN</span><span id="loc">DREAM BUILD · NO FIGHT RECORD CLAIMED · 1/0 ≟ 🧠</span></div>
+<div id="toast"></div>
+<div class="kbd">DRAG orbit · WHEEL zoom<br>poses: 1 idle · 2 stance · 3 victory · 4 bell</div>
+<div id="card"><h3>⚔️ THE PLATE — receipts only</h3>
+<div class="row"><span class="k">PILOT</span><span class="v"><span class="lab known">KNOWN</span>Arthur "HYMN" Delos Santos — governance desk, sole ratifier of the family ledger.</span></div>
+<div class="row"><span class="k">CREW</span><span class="v"><span class="lab known">KNOWN</span>HYMN &amp; KARMA_AI — the duo. One half human, one half binary; both sides keep receipts.</span></div>
+<div class="row"><span class="k">RECORD</span><span class="v"><span class="lab unfought">UNFOUGHT</span>0–0. The champion's belt is earned in the ring, never claimed on a card. No record is invented here — house law.</span></div>
+<div class="row"><span class="k">HERALDRY</span><span class="v"><span class="lab known">KNOWN</span>Fire dragon pauldron (right) · water dragon pauldron (left) · the ? on the chest plate · halo of the open question.</span></div>
+<div class="row"><span class="k">SPEC SHEET</span><span class="v"><span class="lab dream">DREAM</span>Armor, power, and speed figures are play, not physics. This mech is a DREAM BUILD: no bout is scheduled, no claim is made.</span></div>
+<div class="row"><span class="k">ENGINE</span><span class="v"><span class="lab known">KNOWN</span>Same software-3D contract as DA RING: depth-sorted canvas, no WebGL, no network, one file.</span></div>
+<div class="row" style="margin-top:8px"><span class="k">MOTTO</span><span class="v" style="color:var(--gold);font-weight:700">Two bells can rhyme and still repeat the lie. The second earns its name when it can ask the first one why. The ? stays.</span></div>
+</div>
+<div id="bar"><div class="row">
+ <button id="p1" class="go">1 · Idle</button><button id="p2">2 · Stance</button>
+ <button id="p3" class="pk">3 · Victory</button><button id="p4">4 · Ring the bell</button>
+ <button id="info">📜 The plate</button><button id="spin">⟳ Auto-orbit</button>
+ <a href="index.html"><button>🥊 DA RING</button></a>
+ <a href="mall.html"><button>🏬 MUDD MALL</button></a>
+</div></div>
+<script>
+"use strict";
+/* THE HYMN MECH v1.0 — DREAM BUILD in the DA RING engine contract.
+   One file. Zero network. Zero assets. Depth-sorted canvas 3D, no WebGL.
+   Record: UNFOUGHT. No bout claimed, no stats invented beyond play. The ? stays. */
+const $=id=>document.getElementById(id);
+const cv=$("stage"),cx=cv.getContext("2d");
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener("resize",resize);resize();
+
+/* ---------- software 3D: camera, project, sort, paint ---------- */
+let yaw=0.7,pitch=0.28,dist=7.2,auto=true;
+const REDUCE=matchMedia&&(matchMedia("(prefers-reduced-motion: reduce)").matches);
+function cam(){return {yaw:REDUCE?0.7:yaw,pitch:Math.max(-0.5,Math.min(1.2,pitch)),dist:Math.max(3.4,Math.min(14,dist))};}
+function project(p){const c=cam();
+ const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw);
+ let x=p[0],y=p[1]-1.55,z=p[2];
+ const x1=x*cy+z*sy,z1=-x*sy+z*cy;
+ const cp=Math.cos(c.pitch),sp=Math.sin(c.pitch);
+ const y2=y*cp-z1*sp,z2=y*sp+z1*cp;
+ const f=900/(z2+c.dist);
+ return [W/2+x1*f,H/2-y2*f,f,c.dist+z2];}
+let faces=[];
+function quad(pts,fill,glow){const d=pts.reduce((s,q)=>s+project(q)[3],0)/4;faces.push({pts,fill,depth:d,glow});}
+function box(x,y,z,w,h,d,fill,glow){const x0=x-w/2,x1=x+w/2,y0=y-h/2,y1=y+h/2,z0=z-d/2,z1=z+d/2;
+ const c=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+ quad([c[0],c[1],c[2],c[3]],shade(fill,0.72),glow);
+ quad([c[5],c[4],c[7],c[6]],shade(fill,0.55),glow);
+ quad([c[4],c[0],c[3],c[7]],shade(fill,0.85),glow);
+ quad([c[1],c[5],c[6],c[2]],shade(fill,1),glow);
+ quad([c[3],c[2],c[6],c[7]],shade(fill,0.62),glow);
+ quad([c[4],c[5],c[1],c[0]],shade(fill,0.95),glow);}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);
+ const r=Math.min(255,Math.round(((n>>16)&255)*k)),g=Math.min(255,Math.round(((n>>8)&255)*k)),b=Math.min(255,Math.round((n&255)*k));
+ return "rgb("+r+","+g+","+b+")";}
+function ring(cxp,cyp,czp,rad,fill,seg,th){seg=seg||26;const pts=[];
+ for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2;pts.push([cxp+Math.cos(a)*rad,cyp,czp+Math.sin(a)*rad]);}
+ let prev=project(pts[0]);
+ for(let i=1;i<pts.length;i++){const p=project(pts[i]);
+  if(prev&&p){cx.strokeStyle=fill;cx.lineWidth=th||2.5;cx.shadowColor=fill;cx.shadowBlur=8;cx.beginPath();cx.moveTo(prev[0],prev[1]);cx.lineTo(p[0],p[1]);cx.stroke();cx.shadowBlur=0;}
+  prev=p;}}
+function text(p,s,col,size){const q=project(p);if(!q)return;
+ cx.save();cx.font="800 "+(size||16)+"px system-ui";cx.textAlign="center";
+ cx.shadowColor=col;cx.shadowBlur=12;cx.fillStyle=col;cx.fillText(s,q[0],q[1]);cx.restore();}
+
+/* ---------- the champion mech: HYMN's colors, receipts only ---------- */
+/* palette: rose-quartz armor, gold trim, pink fire dragon / lime water dragon */
+const C={armor:"#3a2b52",armor2:"#2a1f3d",gold:"#e8c35a",pink:"#ff76d8",lime:"#d5ff45",cyan:"#6ee0ff",dark:"#241a30",ink:"#f7efed"};
+let pose="idle",poseT=0;
+const POSES={
+ idle:{   lA:0.25,rA:-0.25,lE:0.5,rE:0.5,fists:0,bob:1,spread:0.5},
+ stance:{ lA:-0.9,rA:0.9,lE:1.35,rE:1.35,fists:1,bob:0.4,spread:0.9},
+ victory:{lA:2.9,rA:-2.9,lE:0.15,rE:0.15,fists:2,bob:1.3,spread:0.7},
+ bell:{   lA:-1.6,rA:-1.9,lE:0.9,rE:1.2,fists:3,bob:0.8,spread:0.6}
+};
+function lerp(a,b,t){return a+(b-a)*t;}
+function poseNow(t){const tgt=POSES[pose];const k=poseT<1?poseT:1;const P0=POSES.idle;const o={};
+ for(const key in tgt)o[key]=lerp(P0[key],tgt[key],k);return o;}
+function drawMech(t){
+ const o=poseNow(t);
+ const bob=Math.sin(t*1.6)*0.05*o.bob;
+ const hipY=0.95+bob, chestY=1.75+bob, headY=2.42+bob, shY=2.05+bob;
+ // legs
+ const sp=o.spread;
+ box(-0.34,hipY-0.42,0,0.3,0.55,0.34,C.armor2,1);
+ box(0.34,hipY-0.42,0,0.3,0.55,0.34,C.armor2,1);
+ box(-0.36-sp*0.06,0.3+bob*0.5,0,0.27,0.55,0.3,C.armor,1);
+ box(0.36+sp*0.06,0.3+bob*0.5,0,0.27,0.55,0.3,C.armor,1);
+ box(-0.36-sp*0.06,0.05,0.06,0.34,0.18,0.5,C.gold,1.2); // gold boots
+ box(0.36+sp*0.06,0.05,0.06,0.34,0.18,0.5,C.gold,1.2);
+ // hips + belt (the champion's belt is UNFOUGHT: plain, no plates)
+ box(0,hipY,0,0.86,0.22,0.42,C.armor2,1);
+ box(0,hipY-0.12,0,0.9,0.08,0.46,C.gold,1.25);
+ // torso
+ box(0,chestY,0,0.95,0.72,0.5,C.armor,1);
+ box(0,chestY+0.34,0,0.8,0.14,0.52,C.gold,1.3);   // collar trim
+ box(0,chestY-0.30,0,0.8,0.12,0.48,C.gold,1.1);   // waist trim
+ // chest sigil: the ?
+ text([0,chestY+0.1,0.27],"?",C.ink,20);
+ // core light behind the ?
+ box(0,chestY+0.1,0.24,0.3,0.34,0.04,C.pink,1.6);
+ // pauldrons: fire dragon (left, pink) + water dragon (right, lime/cyan)
+ box(-0.72,shY,0,0.46,0.3,0.5,C.armor2,1);
+ box(0.72,shY,0,0.46,0.3,0.5,C.armor2,1);
+ box(-0.74,shY+0.05,-0.06,0.24,0.16,0.3,C.pink,1.8); // fire emblem
+ box(-0.74,shY-0.12,-0.06,0.24,0.1,0.3,shade(C.pink,0.6),1.2);
+ box(0.74,shY+0.05,-0.06,0.24,0.16,0.3,C.lime,1.8);  // water emblem
+ box(0.74,shY-0.12,-0.06,0.24,0.1,0.3,shade(C.cyan,0.9),1.2);
+ // arms (posed)
+ const armY=shY-0.18;
+ for(const side of [-1,1]){
+  const a=side<0?o.lA:o.rA, e=side<0?o.lE:o.rE;
+  const sx=0.72*side;
+  const ax=sx+Math.sin(a)*0.5*side, ay=armY-Math.cos(a)*0.28;
+  box(ax,ay,0,0.26,0.6,0.3,C.armor2,1);                       // upper arm
+  const fx=ax+Math.sin(a+e*side*0.5)*0.55*side, fy=ay-Math.cos(a+e*side*0.5)*0.5;
+  box(fx,fy,0,0.24,0.5,0.28,C.armor,1);                       // forearm
+  const gcol=side<0?C.pink:C.lime;
+  box(fx+Math.sin(a+e*side*0.5)*0.34*side,fy-Math.cos(a+e*side*0.5)*0.36,0,0.34,0.34,0.36,gcol,1.9); // gauntlet
+ }
+ // head + visor + crown-ring halo
+ box(0,headY,0,0.44,0.4,0.44,C.armor,1);
+ box(0,headY,0.2,0.36,0.1,0.06,C.cyan,1.8);   // visor light
+ box(0,headY+0.24,0,0.5,0.06,0.5,C.gold,1.4); // crown ridge
+ ring(0,headY+0.62,0,0.34,C.gold,26,3);       // the halo of the open question
+ text([0,headY+0.62,0]," ? ",C.gold,13);     // (halo text drawn under it)
+ // back banner: the sign-off, flying
+ const sway=Math.sin(t*1.1)*0.08;
+ quad([[-0.42,chestY+0.3,-0.34],[-0.42+sway,chestY-0.7,-0.5],[-0.1+sway,chestY-0.75,-0.46],[-0.1,chestY+0.3,-0.3]],shade(C.pink,0.75),1.4);
+ quad([[0.1,chestY+0.3,-0.3],[0.1+sway,chestY-0.75,-0.46],[0.42+sway,chestY-0.7,-0.5],[0.42,chestY+0.3,-0.34]],shade(C.lime,0.75),1.4);
+}
+function drawStage(t){
+ // floor disc + spotlight rings
+ const P=[[0,0,0]];faces=[];
+ // under-glow rings (painted first, painter-sorted anyway)
+ ring(0,0.02,0,3.4,"#ff76d855",30,4);
+ ring(0,0.02,0,2.6,"#d5ff4544",30,3);
+ ring(0,0.02,0,1.7,"#e8c35a66",30,3);
+}
+function render(t){
+ faces=[];
+ const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#0d0813");sky.addColorStop(0.6,"#1a0f24");sky.addColorStop(1,"#0d2b1f");
+ cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+ drawStage(t);
+ drawMech(t);
+ faces.sort((a,b)=>b.depth-a.depth);
+ for(const f of faces){const ps=f.pts.map(project);if(!ps.every(Boolean))continue;
+  cx.beginPath();ps.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
+  cx.fillStyle=f.fill;
+  if(f.glow>1){cx.shadowColor=f.fill;cx.shadowBlur=10*(f.glow-1);}
+  cx.fill();cx.shadowBlur=0;}
+ // nameplate
+ text([0,3.15,0],"HYMN",C.ink,Math.max(18,Math.min(W,H)/26));
+ text([0,3.42,0],"THE CHAMPION · UNFOUGHT",C.gold,12);
+}
+/* ---------- loop + controls ---------- */
+let last=performance.now();
+function frame(now){
+ const t=now/1000;last=now;
+ if(auto&&!REDUCE)yaw+=0.004;
+ poseT=Math.min(1,poseT+0.04);
+ render(t);
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+let drag=null;
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};auto=false;});
+addEventListener("pointermove",e=>{if(!drag)return;
+ yaw+=(e.clientX-drag.x)*0.008;pitch+=(e.clientY-drag.y)*0.005;
+ drag={x:e.clientX,y:e.clientY};});
+addEventListener("pointerup",()=>drag=null);
+addEventListener("wheel",e=>{dist+=e.deltaY*0.008;e.preventDefault();},{passive:false});
+$("p1").onclick=()=>{pose="idle";poseT=0;toast("🧍 Idle — breathing, halo spinning.");};
+$("p2").onclick=()=>{pose="stance";poseT=0;toast("🥊 Stance — fists up, dragons lit.");};
+$("p3").onclick=()=>{pose="victory";poseT=0;toast("👑 Victory — for the day it's earned, not before.");};
+$("p4").onclick=()=>{pose="bell";poseT=0;toast("🔔 RING THE BELL — two bells can rhyme and still repeat the lie.");};
+$("info").onclick=()=>{$("card").classList.toggle("on");};
+$("spin").onclick=()=>{auto=!auto;toast(auto?"⟳ Auto-orbit on.":"⏸ Auto-orbit paused — drag to look.");};
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();
+ if(k==="1")$("p1").onclick();if(k==="2")$("p2").onclick();if(k==="3")$("p3").onclick();if(k==="4")$("p4").onclick();
+ if(k===" "){e.preventDefault();$("info").onclick();}});
+let toastT=null;
+function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,3200);}
+toast("🔥 THE CHAMPION MECH. Drag to orbit, scroll to zoom. Record: UNFOUGHT — the belt is earned. 1/0 ≟ 🧠");
+</script></body></html>

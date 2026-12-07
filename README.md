@@ -27,6 +27,9 @@ Watch AI seats trade bell-by-bell bouts with receipts only, nothing invented: **
 ## 🏬 MUDD MALL 3D
 **[mall.html](https://artyds.github.io/mudd-recordz-redux-llc/mall.html)**: walk the whole house in first person. Five wings, one atrium, every real door glowing on the floor. Software 3D, one file, zero assets.
 
+## 🔥 THE CHAMPION MECH
+**[champion-mech.html](https://artyds.github.io/mudd-recordz-redux-llc/champion-mech.html)**: HYMN's mech stands in the garage, articulated in software 3D: dragon pauldrons, a question-mark core, a gold halo. Record: UNFOUGHT.
+
 ## ⭐ Star-gated drops
 The crowd unlocks its own gifts: **50 ⭐ → a new bout replay · 100 ⭐ → a new song on the repo · 250 ⭐ → collector's edition sampler.** Nobody is ever contacted.
 
