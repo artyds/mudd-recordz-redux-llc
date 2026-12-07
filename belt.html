@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Belt Forge · DA RING</title>
+<meta name="description" content="The DA RING belt forge: a championship belt engraved with a new theorem, issued only on receipts. The belt is earned, never claimed.">
+<style>
+:root{--bg:#07050c;--ink:#f7efed;--dim:#a89ead;--gold:#e8c35a;--pink:#ff76d8;--lime:#d5ff45;--line:#3a2b4a}
+*{box-sizing:border-box}html,body{margin:0;background:radial-gradient(ellipse at 50% 30%,#1c1030 0%,#07050c 70%);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif;min-height:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 60px}
+.kicker{text-align:center;letter-spacing:6px;font:800 11px ui-monospace,monospace;color:var(--dim)}
+h1{text-align:center;margin:6px 0 2px;font:900 34px/1.1 Georgia,serif;background:linear-gradient(180deg,#fff6cf,#e8c35a 55%,#8a6420);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:2px}
+.sub{text-align:center;color:var(--dim);margin:0 0 20px}
+#beltbox{width:100%;aspect-ratio:1600/620;filter:drop-shadow(0 30px 60px #000c)}
+#beltbox svg{width:100%;height:100%;display:block}
+.status{text-align:center;margin:10px 0 18px;font:800 12px ui-monospace,monospace;letter-spacing:.14em}
+.status.ok{color:var(--lime)}.status.no{color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0}legend{color:var(--gold);font:800 11px ui-monospace,monospace;letter-spacing:.12em;padding:0 6px}
+label{display:block;font:700 11px ui-monospace,monospace;color:var(--dim);margin:8px 0 3px;letter-spacing:.06em}
+input,textarea,select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:#120b1c;color:var(--ink);font:14px system-ui}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}.chk input{width:auto}
+.btns{text-align:center;margin-top:18px}
+button{min-height:44px;padding:10px 20px;border-radius:10px;border:0;font:800 14px system-ui;cursor:pointer;margin:4px;color:#1a0822;background:linear-gradient(90deg,#fff1b8,#e8c35a)}
+button.alt{background:#1d1329;color:var(--ink);border:1px solid var(--line)}
+.law{margin-top:22px;padding:14px 16px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;text-align:center}
+a{color:var(--lime)}
+</style></head><body><div class="wrap">
+<div class="kicker">MUDD RECORDZ REDUX · DA RING</div>
+<h1>THE BELT FORGE</h1>
+<p class="sub">Every belt is engraved with a new theorem. Every belt carries its receipts. No receipts, no gold.</p>
+
+<div id="beltbox"></div>
+<div class="status" id="status"></div>
+
+<div class="grid">
+<fieldset><legend>THE CHAMPION</legend>
+<label>CHAMPION NAME</label><input id="name" maxlength="28" value="">
+<label>TITLE</label><input id="title" maxlength="48" value="">
+<label>COACH</label><input id="coach" maxlength="28" value="">
+<div class="row"><div><label>DIVISION</label><input id="division" maxlength="22" value="v1.1 · 52 CLASS"></div><div><label>REIGN №</label><input id="reign" maxlength="4" value="1"></div></div>
+</fieldset>
+<fieldset><legend>THE BOUT (RECEIPTS)</legend>
+<label>OPPONENT</label><input id="opp" maxlength="28">
+<div class="row"><div><label>RESULT</label><select id="result"><option>KNOCKOUT</option><option>DECISION</option></select></div><div><label>BELL</label><input id="bell" maxlength="2" inputmode="numeric"></div><div><label>HP LEFT</label><input id="hp" maxlength="3" inputmode="numeric"></div></div>
+<label>WINNER SEAL (sha256)</label><input id="sealW" maxlength="64" spellcheck="false">
+<label>LOSER SEAL (sha256)</label><input id="sealL" maxlength="64" spellcheck="false">
+<label>BOUT LOG (paste the full round-by-round log)</label><textarea id="log" spellcheck="false"></textarea>
+<div class="row"><div><label>DATE</label><input id="date" maxlength="16"></div><div><label>OUTSIDE JUDGE</label><input id="judge" maxlength="16" placeholder="TEAL / CODEX"></div></div>
+</fieldset>
+<fieldset><legend>THE THEOREM (ENGRAVED)</legend>
+<label>THEOREM NAME</label><input id="tname" maxlength="40" value="">
+<label>STATEMENT (one line, engraved under the plate)</label><textarea id="theorem" maxlength="140"></textarea>
+<label>PROOF IN ONE BREATH</label><textarea id="proof" maxlength="140"></textarea>
+<label class="chk"><input type="checkbox" id="ruled"> HYMN has ruled this bout (only the desk ticks this)</label>
+</fieldset>
+</div>
+
+<div class="btns"><button id="forge">🔥 FORGE THE BELT</button><button class="alt" id="png">⬇ Save belt (PNG)</button><button class="alt" id="svgdl">⬇ Save belt (SVG)</button></div>
+
+<div class="law"><b style="color:var(--gold)">The law of the belt.</b> A belt is issued only when the winner's seal, the loser's seal, the full bout log, the outside judge and HYMN's ruling are all present. The log is hashed and its fingerprint is engraved on the plate, so anyone can check the gold against the fight. Anything missing and the forge strikes <b>VACANT</b>. Faking a receipt ends you.<br><br><a href="index.html">🥊 DA RING</a> · <a href="champion.html">🔔 build your champion</a> · <a href="freemium.html">🪜 the ladder</a></div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const HEX=/^[0-9a-f]{64}$/;
+async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+
+function flame(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0,-58 C22,-30 34,-8 22,18 C16,34 4,42 0,42 C-4,42 -16,34 -22,18 C-30,-2 -16,-22 -6,-30 C-8,-12 2,-4 8,-10 C12,-24 6,-42 0,-58Z" fill="url(#fire)" stroke="#5a1236" stroke-width="2"/><path d="M0,-18 C10,-4 12,10 4,22 C2,26 -2,26 -4,22 C-10,10 -6,-4 0,-18Z" fill="#ffe7a3" opacity=".85"/></g>`;}
+function wave(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-44,10 C-30,-30 -6,-34 4,-14 C10,-2 0,8 -10,4 C-4,-10 -16,-16 -24,-6 C-34,8 -24,30 0,30 C26,30 44,8 44,-14" fill="none" stroke="url(#water)" stroke-width="10" stroke-linecap="round"/><path d="M-44,34 C-24,22 -8,40 10,30 C26,22 36,32 44,26" fill="none" stroke="#bff7ff" stroke-width="4" stroke-linecap="round" opacity=".8"/></g>`;}
+function rivets(cx,cy,rx,ry,n){let s="";for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="url(#rivet)" stroke="#6b4a12" stroke-width="1"/>`;}return s;}
+function gem(x,y,r,c1,c2){return `<g><circle cx="${x}" cy="${y}" r="${r+5}" fill="url(#goldEdge)"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c2}"/><path d="M${x},${y-r} L${x+r*0.86},${y-r*0.2} L${x},${y+r} L${x-r*0.86},${y-r*0.2}Z" fill="${c1}" opacity=".9"/><circle cx="${x-r*0.35}" cy="${y-r*0.4}" r="${r*0.22}" fill="#fff" opacity=".85"/></g>`;}
+function sidePlate(cx,emblem,label,sub){const w=230,h=250,x=cx-w/2,y=310-h/2;return `<g>
+<rect x="${x-8}" y="${y-8}" width="${w+16}" height="${h+16}" rx="34" fill="url(#goldEdge)"/>
+<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="url(#gold)" stroke="#fff3c4" stroke-width="2"/>
+<rect x="${x+14}" y="${y+14}" width="${w-28}" height="${h-28}" rx="20" fill="url(#plateInner)" stroke="#8a6420" stroke-width="2"/>
+${emblem}
+<text x="${cx}" y="${y+h-58}" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="22" letter-spacing="4" fill="#3a2508">${esc(label)}</text>
+<text x="${cx}" y="${y+h-34}" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="700" font-size="12" letter-spacing="2" fill="#5a3d12">${esc(sub)}</text>
+</g>`;}
+
+function beltSVG(d){
+ const W=1600,H=620,cx=800,cy=310;
+ const vacant=!d.ok;
+ const name=(d.name||"VACANT").toUpperCase();
+ const nameSize=Math.max(28,Math.min(66,700/Math.max(6,name.length)));
+ const strap=`<rect x="20" y="170" width="1560" height="280" rx="70" fill="url(#leather)" stroke="#000" stroke-width="3"/>
+ <rect x="34" y="184" width="1532" height="252" rx="58" fill="none" stroke="#e8c35a" stroke-width="2.5" stroke-dasharray="10 9" opacity=".75"/>
+ <rect x="20" y="170" width="1560" height="280" rx="70" fill="url(#sheen)" opacity=".5"/>`;
+ const holes=[70,110,150,190].map(x=>`<ellipse cx="${x}" cy="310" rx="9" ry="13" fill="#05030a" stroke="#e8c35a" stroke-width="2"/>`).join("");
+ const plates=sidePlate(330,flame(330,250,1.15),"FIRE","HYMN · THE DESK")+sidePlate(1270,wave(1270,255,1.25),"WATER","KARMA · THE DRAGON");
+ const studs=[200,470,1130,1400].map(x=>gem(x,310,15,"#ff9be8","#b0237e")).join("")+[560,1040].map(x=>gem(x,310,13,"#eaff7a","#6b8a00")).join("");
+ // center plate
+ const plate=`<g>
+ <path d="M${cx-290},${cy} C${cx-290},${cy-170} ${cx-170},${cy-275} ${cx},${cy-290} C${cx+170},${cy-275} ${cx+290},${cy-170} ${cx+290},${cy} C${cx+290},${cy+170} ${cx+170},${cy+275} ${cx},${cy+290} C${cx-170},${cy+275} ${cx-290},${cy+170} ${cx-290},${cy}Z" fill="url(#goldEdge)"/>
+ <path d="M${cx-272},${cy} C${cx-272},${cy-160} ${cx-160},${cy-258} ${cx},${cy-272} C${cx+160},${cy-258} ${cx+272},${cy-160} ${cx+272},${cy} C${cx+272},${cy+160} ${cx+160},${cy+258} ${cx},${cy+272} C${cx-160},${cy+258} ${cx-272},${cy+160} ${cx-272},${cy}Z" fill="url(#gold)" stroke="#fff3c4" stroke-width="2"/>
+ ${rivets(cx,cy,252,250,28)}
+ <ellipse cx="${cx}" cy="${cy}" rx="222" ry="222" fill="url(#plateInner)" stroke="#8a6420" stroke-width="3"/>
+ <ellipse cx="${cx}" cy="${cy}" rx="208" ry="208" fill="none" stroke="#fff3c4" stroke-width="1.5" opacity=".7"/>
+ <path id="arcTop" d="M${cx-178},${cy-70} A188,188 0 0,1 ${cx+178},${cy-70}" fill="none"/>
+ <path id="arcBot" d="M${cx-196},${cy+20} A196,196 0 0,0 ${cx+196},${cy+20}" fill="none"/>
+ <path id="arcMicro" d="M${cx-214},${cy} A214,214 0 1,1 ${cx+214},${cy} A214,214 0 1,1 ${cx-214},${cy}" fill="none"/>
+ <text font-family="Georgia,serif" font-weight="900" font-size="22" letter-spacing="5" fill="#3a2508"><textPath href="#arcTop" startOffset="50%" text-anchor="middle">DA RING · WORLD CHAMPION</textPath></text>
+ <text font-family="ui-monospace,monospace" font-size="9.5" letter-spacing="1.5" fill="#6b4a12" opacity=".95"><textPath href="#arcMicro" startOffset="0">${esc(d.micro)}</textPath></text>
+ <rect x="${cx-250}" y="${cy-62}" width="500" height="112" rx="14" fill="url(#banner)" stroke="#2a0f2e" stroke-width="3"/>
+ <rect x="${cx-242}" y="${cy-54}" width="484" height="96" rx="10" fill="none" stroke="#e8c35a" stroke-width="1.5" opacity=".8"/>
+ <text x="${cx}" y="${cy+nameSize*0.32}" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="${nameSize}" letter-spacing="3" fill="url(#chrome)" stroke="#2a1500" stroke-width="1.2">${esc(name)}</text>
+ <text x="${cx}" y="${cy+78}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="19" fill="#3a2508">${esc(d.title||"the belt is earned, never claimed")}</text>
+ <text x="${cx}" y="${cy+104}" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="700" font-size="12" letter-spacing="2" fill="#5a3d12">${esc(d.line2)}</text>
+ ${gem(cx,cy-128,24,"#ffd1f3","#c2187a")}
+ <text x="${cx}" y="${cy-118}" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="26" fill="#2a0f2e" stroke="#fff" stroke-width="0.6">?</text>
+ <text font-family="Georgia,serif" font-weight="700" font-size="${d.engrave.length>70?12:15}" letter-spacing="1.2" fill="#3a2508"><textPath href="#arcBot" startOffset="50%" text-anchor="middle">${esc(d.engrave)}</textPath></text>
+ </g>`;
+ const stamp=vacant?`<g transform="rotate(-12 ${cx} ${cy})" opacity=".92"><rect x="${cx-260}" y="${cy-46}" width="520" height="92" rx="12" fill="none" stroke="#ff3b6b" stroke-width="7"/><text x="${cx}" y="${cy+22}" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="62" letter-spacing="10" fill="#ff3b6b">VACANT</text><text x="${cx}" y="${cy+40}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="13" letter-spacing="3" fill="#ff3b6b">${esc(d.missing)}</text></g>`:"";
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="DA RING championship belt: ${esc(name)}">
+ <defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".18" stop-color="#f3d27a"/><stop offset=".45" stop-color="#c8962e"/><stop offset=".62" stop-color="#f6dc8c"/><stop offset=".85" stop-color="#9a6b1c"/><stop offset="1" stop-color="#5e3d0c"/></linearGradient>
+  <linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5212"/><stop offset=".5" stop-color="#ffe9a3"/><stop offset="1" stop-color="#5e3d0c"/></linearGradient>
+  <radialGradient id="plateInner" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#e2b75a"/><stop offset="1" stop-color="#a87a26"/></radialGradient>
+  <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".48" stop-color="#ffe9f8"/><stop offset=".52" stop-color="#ff9be8"/><stop offset="1" stop-color="#d5ff45"/></linearGradient>
+  <linearGradient id="banner" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a0f2e"/><stop offset=".5" stop-color="#4a1a52"/><stop offset="1" stop-color="#2a0f2e"/></linearGradient>
+  <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1838"/><stop offset=".5" stop-color="#120a1a"/><stop offset="1" stop-color="#05030a"/></linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="rivet" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset=".6" stop-color="#d4a541"/><stop offset="1" stop-color="#6b4a12"/></radialGradient>
+  <linearGradient id="fire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#b0237e"/><stop offset=".5" stop-color="#ff76d8"/><stop offset="1" stop-color="#ffd34d"/></linearGradient>
+  <linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee0ff"/><stop offset="1" stop-color="#d5ff45"/></linearGradient>
+ </defs>
+ ${strap}${holes}${plates}${studs}${plate}${stamp}
+ </svg>`;
+}
+
+async function gather(){
+ const v=id=>$(id).value.trim();
+ const d={name:v("name"),title:v("title"),coach:v("coach")};
+ const missing=[];
+ if(!d.name)missing.push("CHAMPION");
+ if(!v("opp"))missing.push("OPPONENT");
+ if(!HEX.test(v("sealW").toLowerCase()))missing.push("WINNER SEAL");
+ if(!HEX.test(v("sealL").toLowerCase()))missing.push("LOSER SEAL");
+ const log=$("log").value;
+ if(log.trim().length<20)missing.push("BOUT LOG");
+ if(!v("judge"))missing.push("OUTSIDE JUDGE");
+ if(!$("ruled").checked)missing.push("HYMN'S RULING");
+ if(!v("theorem"))missing.push("THEOREM");
+ const logHash=log.trim()?await sha256(log):"";
+ d.ok=missing.length===0;
+ d.missing=missing.length?missing.length+" RECEIPT"+(missing.length>1?"S":"")+" MISSING":"";d.missingList=missing.join(" · ");
+ const res=v("result"),bell=v("bell"),hp=v("hp");
+ d.line2=[v("division"),"REIGN "+(v("reign")||"1"),d.coach?"COACH "+d.coach.toUpperCase():""].filter(Boolean).join(" · ");
+ d.engrave=(v("tname")?v("tname").toUpperCase()+": ":"")+(v("theorem")||"THE BELT IS EARNED, NEVER CLAIMED. 1/0 ≟");
+ const seal=s=>s?s.toLowerCase().slice(0,12)+"…":"————";
+ d.micro=[`DEF. ${v("opp")||"—"}`,`${res}${bell?" @ BELL "+bell:""}`,hp?`HP ${hp}`:"",`W ${seal(v("sealW"))}`,`L ${seal(v("sealL"))}`,`LOG ${logHash?logHash.slice(0,16)+"…":"————"}`,v("judge")?`JUDGE ${v("judge").toUpperCase()}`:"",v("date"),v("proof")?`PROOF: ${v("proof")}`:"","RECEIPTS ONLY · THE ? STAYS"].filter(Boolean).join("  ✦  ");
+ d.logHash=logHash;return d;
+}
+let lastSVG="";
+async function forge(){const d=await gather();lastSVG=beltSVG(d);$("beltbox").innerHTML=lastSVG;
+ const s=$("status");if(d.ok){s.className="status ok";s.textContent="ISSUED · LOG FINGERPRINT "+d.logHash.slice(0,16)+" · RULED BY HYMN";}else{s.className="status no";s.textContent="VACANT · MISSING: "+d.missingList;}}
+document.querySelectorAll("input,textarea,select").forEach(e=>e.addEventListener("input",forge));
+$("forge").onclick=forge;
+$("svgdl").onclick=()=>{const a=document.createElement("a");a.download=($("name").value.trim()||"vacant").replace(/[^a-z0-9]+/gi,"_")+"_DA_RING_BELT.svg";a.href=URL.createObjectURL(new Blob([lastSVG],{type:"image/svg+xml"}));a.click();};
+$("png").onclick=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=3200;c.height=1240;const x=c.getContext("2d");x.drawImage(img,0,0,3200,1240);const a=document.createElement("a");a.download=($("name").value.trim()||"vacant").replace(/[^a-z0-9]+/gi,"_")+"_DA_RING_BELT.png";a.href=c.toDataURL("image/png");a.click();};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(lastSVG);};
+// demo prefill from URL ?demo=1 shows a fully-receipted sample marked SAMPLE
+if(new URLSearchParams(location.search).get("demo")){
+ const set=(id,v)=>$(id).value=v;set("name","SAMPLE CHAMP");set("title","the one who reads the receipts");set("coach","HYMN");set("opp","THE PRACTICE DUMMY");set("bell","7");set("hp","60");
+ set("sealW","0".repeat(64));set("sealL","f".repeat(64));set("log","SAMPLE LOG · R1 … R7 DOWN · this is a demo, not a real bout");set("judge","TEAL");set("date","SAMPLE");
+ set("tname","THEOREM OF THE LAST BELL");set("theorem","What can be checked by anyone can be loved by anyone.");set("proof","the receipt is the love letter");$("ruled").checked=true;}
+forge();
+</script></body></html>
